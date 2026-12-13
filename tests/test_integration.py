@@ -7,7 +7,7 @@ import pytest
 pytestmark = pytest.mark.integration
 
 os.environ.setdefault("SUPPORT_ENCODER", "hash")
-os.environ.setdefault("SUPPORT_API_KEY", "test-key")
+API_KEY = os.environ.setdefault("SUPPORT_API_KEY", "test-key")
 
 
 def _stores_up() -> bool:
@@ -56,7 +56,7 @@ def test_error_code_is_a_bm25_hit_and_hybrid_survives_an_empty_lexical_branch(in
     from support_search.api import app
 
     client = TestClient(app)
-    headers = {"X-API-Key": "test-key"}
+    headers = {"X-API-Key": API_KEY}
     lexical = client.get("/search", params={"q": "DOC-4412", "mode": "lexical", "size": 5}, headers=headers)
     assert lexical.status_code == 200
     assert lexical.json()["results"][0]["ticket_id"] == "T-KYC-01"

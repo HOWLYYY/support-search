@@ -3,7 +3,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("SUPPORT_API_KEY", "test-key")
+API_KEY = os.environ.setdefault("SUPPORT_API_KEY", "test-key")
 os.environ.setdefault("SUPPORT_ENCODER", "hash")
 
 from support_search.api import app  # noqa: E402
@@ -25,7 +25,7 @@ def test_missing_and_wrong_key_are_unauthorized(client):
 
 
 def test_blank_long_and_invalid_parameters_are_bad_requests(client):
-    headers = {"X-API-Key": "test-key"}
+    headers = {"X-API-Key": API_KEY}
     assert client.get("/search", params={"mode": "hybrid"}, headers=headers).status_code == 400
     assert client.get("/search", params={"q": "   "}, headers=headers).status_code == 400
     assert client.get("/search", params={"q": "a" * 301}, headers=headers).status_code == 400
@@ -58,7 +58,7 @@ def test_lexical_does_not_call_the_encoder(client, monkeypatch):
 
     monkeypatch.setattr("support_search.api._lexical_ready", ready)
     monkeypatch.setattr("support_search.search.lexical_hits", hits)
-    response = client.get("/search", params={"q": "DOC-4412", "mode": "lexical", "size": 5}, headers={"X-API-Key": "test-key"})
+    response = client.get("/search", params={"q": "DOC-4412", "mode": "lexical", "size": 5}, headers={"X-API-Key": API_KEY})
     assert response.status_code == 200
     body = response.json()
     assert body["mode"] == "lexical"
