@@ -84,7 +84,8 @@ def _encoder_or_none():
         except Exception:
             log.warning("encoder unavailable")
             _encoder = None
-            _encoder_retry_not_before = now + ENCODER_RETRY_SECONDS
+            # The pause starts when the load fails, not when it started.
+            _encoder_retry_not_before = _monotonic() + ENCODER_RETRY_SECONDS
             return None
         _encoder = candidate
         _encoder_retry_not_before = 0.0

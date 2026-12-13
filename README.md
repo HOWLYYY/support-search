@@ -40,7 +40,7 @@ Hybrid against lexical on nDCG@10: 9 wins, 8 ties, 3 losses. Passing CI does not
 
 T20 keeps grade 2 on T-SET-13. That ticket is a payout file rejected before transmission because the BIC was empty. The query is an IBAN checksum failure. Nothing left the account in either case, and the operator still corrects one bank identifier and sends a single file, but the merchant is not asked to re-enter the IBAN, so it is not grade 3. The grade was not lowered to 1. Lexical does not rank T-SET-13 in its top 10, so a grade of 2 penalizes that miss; hybrid ranks the ticket 5th. Recomputing this saved test ranking with that one grade set to 1 gives nDCG@10 lexical 0.9172, semantic 0.8965, and hybrid 0.9156. Lexical Recall@5 moves from 0.875 to 0.900. The win count stays 9, 8, and 3.
 
-On this Apple M2 with 16 GiB, the measurement script and the API were the same local process (Python 3.13.18). `/health` reported the encoder was not loaded, so `cold_start_ms` and `first_request_ms` are the same hybrid request: 5871.3 ms. That request is not in the percentiles. After 30 warmup requests: p50 37.4 ms, p95 57.5 ms across 200 semantic and hybrid requests at concurrency 1. Model files were already on disk. Corpus size 186. `client` and `server` in `data/latency.json` match for this local process. Details are in `data/latency.json` and `data/benchmark.json`, which the demo page uses.
+On this Apple M2 with 16 GiB, the measurement script and the API were two processes on the same machine, both Python 3.13.18. `/health` reported the encoder was not loaded, so `cold_start_ms` and `first_request_ms` are the same hybrid request: 5871.3 ms. That request is not in the percentiles. After 30 warmup requests: p50 37.4 ms, p95 57.5 ms across 200 semantic and hybrid requests at concurrency 1. Model files were already on disk. Corpus size 186. `client` and `server` in `data/latency.json` match because both processes ran on this machine. Details are in `data/latency.json` and `data/benchmark.json`, which the demo page uses.
 
 ## Run
 
@@ -109,7 +109,7 @@ Latency uses a running API. The script does not import the package. It reads `/h
 
 `first_request_ms` is always the script's first hybrid search. `cold_start_ms` is that same search only when `/health` reported `encoder_loaded: false`. If the encoder is already loaded, `cold_start_ms` is null. Percentiles exclude that first search. The script then sends 30 warmup requests and 200 measured semantic and hybrid requests at concurrency 1, and writes `data/latency.json`.
 
-`client` is the process running `scripts/latency.py`. `server` is copied from `/health`. On a local API those blocks match. When the API is the Compose container, `server` is Linux and Python 3.11.11 even if the script is running on macOS with another Python.
+`client` is the process running `scripts/latency.py`. `server` is copied from `/health` on the API process. The commands above start those as two processes on one machine, so the blocks match when both use the same Python. When the API is the Compose container, `server` is Linux and Python 3.11.11 even if the script is running on macOS with another Python.
 
 Reproduce the cold-start number by starting a fresh API process and not calling `/ready` first. The indexes must already match this checkout. Weights may already be on disk; the cold start is still the first load inside that process.
 

@@ -56,16 +56,22 @@ def build_encoder():
     raise ValueError(f"unknown encoder {kind}")
 
 
+def _open_model():
+    """Construct the pinned MiniLM. Tests replace this. It does not cache the result."""
+    from sentence_transformers import SentenceTransformer
+
+    return SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION, device="cpu")
+
+
 def _load():
     global _model
     with _lock:
         if _model is None:
-            from sentence_transformers import SentenceTransformer
-
-            _model = SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION, device="cpu")
-            width = _model.get_sentence_embedding_dimension()
+            loaded = _open_model()
+            width = loaded.get_sentence_embedding_dimension()
             if width != MODEL_DIM:
                 raise RuntimeError(f"model dimension {width} != {MODEL_DIM}")
+            _model = loaded
         return _model
 
 
