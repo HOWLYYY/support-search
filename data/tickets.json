@@ -1,0 +1,1307 @@
+{
+  "note": "Synthetic support tickets for an independent search experiment. Not employer data.",
+  "tickets": [
+    {
+      "id": "T-SET-01",
+      "category": "payouts",
+      "title": "Merchant settlement delayed by bank holiday",
+      "body": "The payout was marked settled in the ledger on Friday, but the merchant bank balance did not change. Clearing paused because Monday was a public holiday, so the funds leave on the next business day. A second payout must not be created for the same period.",
+      "resolution": "Tell the merchant the settled payout is waiting on the holiday clearing window and arrives on the next business day. Do not submit the period again."
+    },
+    {
+      "id": "T-SET-02",
+      "category": "payouts",
+      "title": "Payout held because the account name does not match",
+      "body": "Treasury stopped a payout after the beneficiary name on the instruction differed from the verified legal name. The money is still in the settlement account. The merchant asked why Friday's amount never left.",
+      "resolution": "Ask the merchant to confirm the legal name on the bank letter, update the beneficiary, and release the held payout. Do not open a new period."
+    },
+    {
+      "id": "T-SET-03",
+      "category": "payouts",
+      "title": "Negative balance is deducted from the following payout",
+      "body": "A refund arrived after the payout for that period had already closed. The merchant balance went negative and the shortfall is taken from the next payout. The closed payout itself is not edited.",
+      "resolution": "Explain that the closed payout stays as posted and the shortfall reduces the next payout. Point the merchant at the negative line and the following payout id."
+    },
+    {
+      "id": "T-REF-01",
+      "category": "refunds",
+      "title": "Card refund returns to the original card",
+      "body": "The shop issued a refund and the customer expected the money in a different bank account. Card scheme rules send the credit back to the card that paid. The acquirer has already accepted the refund message.",
+      "resolution": "Tell the customer the credit is going to the original card and can take several business days to appear on that statement. Do not pay it to another account."
+    },
+    {
+      "id": "T-REF-02",
+      "category": "refunds",
+      "title": "Refund blocked because the capture is not settled",
+      "body": "An operator tried to refund a payment that is still only authorized. The gateway rejected the refund because there is no captured amount yet. The customer sees a pending charge, not a completed sale.",
+      "resolution": "Void the authorization instead of refunding it. A refund is available only after the capture settles."
+    },
+    {
+      "id": "T-FEE-01",
+      "category": "fees",
+      "title": "Interchange is higher than the rate card",
+      "body": "The merchant compared one card payment with the signed rate card and the fee line is larger. The card was a commercial rewards product, which uses a higher interchange category than the consumer debit example in the contract.",
+      "resolution": "Show the interchange category on the fee line and the rate-card row for commercial rewards. The contract example is not a cap on every card product."
+    },
+    {
+      "id": "T-FEE-02",
+      "category": "fees",
+      "title": "Minimum monthly fee after the shop stopped trading",
+      "body": "A merchant who processed nothing this month was charged the contractual minimum. They thought fees were only a percent of volume. The minimum is billed once a month while the account stays open.",
+      "resolution": "Quote the minimum-fee clause. Offer to close the account if they do not want another minimum; do not delete the fee that already posted."
+    },
+    {
+      "id": "T-ONB-01",
+      "category": "onboarding",
+      "title": "Beneficial owner form missing a residential address",
+      "body": "Application review stopped because the beneficial owner form has a name and a date of birth but a blank home address. The company address was filled in. Ownership is above the declaration threshold.",
+      "resolution": "Ask for the owner's residential address, not the shop address, and resume review when that field is present."
+    },
+    {
+      "id": "T-ONB-02",
+      "category": "onboarding",
+      "title": "Test shop cannot accept a live card",
+      "body": "A newly created shop is still in test mode. Live card numbers are declined on purpose. The dashboard shows a test badge and the API key is a test key.",
+      "resolution": "Finish verification, switch the shop to live, and replace the test key. Do not treat the decline as a processor outage."
+    },
+    {
+      "id": "T-KYC-01",
+      "category": "verification",
+      "title": "Identity document rejected with DOC-4412",
+      "body": "The verification service returned DOC-4412 because the passport photo is cropped and the machine-readable line is missing. The rest of the application is complete.",
+      "resolution": "Ask for a new photo of the entire passport page, including the machine-readable line. DOC-4412 does not mean the document is expired."
+    },
+    {
+      "id": "T-KYC-02",
+      "category": "verification",
+      "title": "Expired passport uses code DOC-4408",
+      "body": "The document photo is sharp and complete, but the expiry date is in the past. The service returned DOC-4408. The customer uploaded the same passport again and received the same code.",
+      "resolution": "Ask for an unexpired passport or a national identity card. Re-uploading the expired passport will return DOC-4408 again."
+    },
+    {
+      "id": "T-KYC-03",
+      "category": "verification",
+      "title": "Selfie does not match the document portrait",
+      "body": "The face on the selfie and the portrait on the identity document were scored as different people. There is no document-crop code. The customer says the lighting was poor.",
+      "resolution": "Ask for a new selfie in even light, without sunglasses. This is not DOC-4412 and not an expiry failure."
+    },
+    {
+      "id": "T-PAY-01",
+      "category": "payments",
+      "title": "Customer was charged twice for one checkout",
+      "body": "The shopper clicked pay, saw a spinner, clicked again, and two captures succeeded for the same cart. Both charges are settled. The order record exists only once.",
+      "resolution": "Refund the duplicate capture and leave the original charge. Mention both payment ids in the note so the second refund is not repeated."
+    },
+    {
+      "id": "T-PAY-02",
+      "category": "payments",
+      "title": "3-D Secure challenge never returned to the shop",
+      "body": "The issuer opened a challenge window and the browser was closed before the result came back. The payment stays in requires_action. No capture was created.",
+      "resolution": "Ask the customer to start a new payment. Do not capture the abandoned attempt and do not refund it, because nothing was captured."
+    },
+    {
+      "id": "T-ACC-01",
+      "category": "account access",
+      "title": "Owner locked out after too many password attempts",
+      "body": "The account owner failed the password check repeatedly and the login is temporarily locked. Staff users can still sign in. Password reset mail is going to the verified owner address.",
+      "resolution": "Wait for the lock to expire or complete the reset from the owner inbox. Do not disable two-factor authentication from a staff session."
+    },
+    {
+      "id": "T-ACC-02",
+      "category": "account access",
+      "title": "Staff role can view payments but cannot refund",
+      "body": "A staff user opens a payment and the refund button is missing. The role is analyst, which is read only. The payment itself is captured and refundable by an owner or a finance user.",
+      "resolution": "Ask an owner to refund, or change the staff role to finance. Do not treat the missing button as a failed refund."
+    },
+    {
+      "id": "T-SET-04",
+      "category": "payouts",
+      "title": "SWIFT field truncated the beneficiary reference",
+      "body": "The payout left the settlement account, but the receiving bank posted it to a suspense account because the payment reference was cut at 16 characters. The merchant cannot see the invoice number on the credit.",
+      "resolution": "Ask the bank to release the suspense item with the full reference, and shorten future references only at a word boundary. Do not send a second payout."
+    },
+    {
+      "id": "T-SET-05",
+      "category": "payouts",
+      "title": "Wrong conversion rate on a USD payout",
+      "body": "A shop that prices in euros was paid in US dollars. The treasury file used the previous day's rate instead of the rate locked at capture, so the merchant received less than the settlement report.",
+      "resolution": "Reissue the difference as a separate adjustment payout and correct the rate source. Leave the original payout in place."
+    },
+    {
+      "id": "T-SET-06",
+      "category": "payouts",
+      "title": "Payout file missed the same-day window",
+      "body": "The merchant expected a same-day credit. The instruction was queued at 16:04 and the scheme cutoff is 16:00 local time, so the credit moves on the next banking morning.",
+      "resolution": "Show the cutoff clock and the queue time. Do not mark the payout failed and do not resubmit it before the next window."
+    },
+    {
+      "id": "T-SET-07",
+      "category": "payouts",
+      "title": "Rolling reserve is still holding part of the payout",
+      "body": "A new merchant sees a payout smaller than the captured volume. Ten percent is sitting in a rolling reserve that releases after 90 days. The reserve is not a fee.",
+      "resolution": "Point at the reserve balance and the release date. Do not refund the reserve as if it were an overcharge."
+    },
+    {
+      "id": "T-SET-08",
+      "category": "payouts",
+      "title": "Payout returned because the account is closed",
+      "body": "The bank sent the payout back with a closed-account code three days after it left. The merchant had switched banks and the old account was already shut. The funds are back in the settlement account.",
+      "resolution": "Collect the new bank letter, replace the beneficiary, and release one new payout for the returned amount."
+    },
+    {
+      "id": "T-SET-09",
+      "category": "payouts",
+      "title": "IBAN checksum failed before the file was sent",
+      "body": "Treasury did not transmit the payout. The IBAN fails its checksum, so the file builder rejected the row. Nothing has left the settlement account.",
+      "resolution": "Ask the merchant to re-enter the IBAN from a bank statement. Do not override the checksum."
+    },
+    {
+      "id": "T-SET-10",
+      "category": "payouts",
+      "title": "Payout split across two bank accounts",
+      "body": "The contract sends 70 percent to the operating account and 30 percent to a tax account. The merchant looked only at the operating account and thinks the payout is short.",
+      "resolution": "Show both credits and the split rule. Do not pay the tax share again to the operating account."
+    },
+    {
+      "id": "T-SET-11",
+      "category": "payouts",
+      "title": "Marketplace withheld tax from the seller payout",
+      "body": "A marketplace seller expected the full goods total. The payout is net of a withholding tax the marketplace must keep. The tax is listed on a separate line, not as a processing fee.",
+      "resolution": "Send the tax line and the remittance note. Do not gross the payout back up."
+    },
+    {
+      "id": "T-SET-12",
+      "category": "payouts",
+      "title": "Sanctions screen paused a payout on a similar name",
+      "body": "A payout is waiting because the beneficiary name is close to a listed name. Compliance has not confirmed a match. The merchant's other shops are paying normally.",
+      "resolution": "Leave the payout paused until compliance clears the name. Do not split the amount or pay a related account."
+    },
+    {
+      "id": "T-SET-13",
+      "category": "payouts",
+      "title": "Bank file rejected for a missing BIC",
+      "body": "The ledger says the payout is paid, but the bank file was rejected before transmission because the BIC field was empty. The status in the ledger was written too early.",
+      "resolution": "Reset that payout to ready, add the BIC from the bank letter, and send the file once. Do not create a second payout id."
+    },
+    {
+      "id": "T-SET-14",
+      "category": "payouts",
+      "title": "Bank details changed after the file was built",
+      "body": "The merchant updated the IBAN in the dashboard after treasury had already built the file. The credit went to the previous account, which is still open.",
+      "resolution": "Confirm with the merchant which account received the money. Future files pick up the new IBAN; this credit is not recalled automatically."
+    },
+    {
+      "id": "T-SET-15",
+      "category": "payouts",
+      "title": "Payout is net of refunds the merchant did not expect",
+      "body": "The merchant added the captured sales and compared that sum with the payout. Refunds from the same period were subtracted. The report's gross and net columns were mixed up.",
+      "resolution": "Walk through gross, refunds, fees, and net. Do not pay the refunded amount again."
+    },
+    {
+      "id": "T-SET-16",
+      "category": "payouts",
+      "title": "Reserve release is a separate credit",
+      "body": "Ninety days after a reserve was taken, the release arrived as its own credit with a different reference. The merchant did not connect it to the older, smaller payout.",
+      "resolution": "Link the release id to the original reserve. It is not a duplicate of this week's sales payout."
+    },
+    {
+      "id": "T-SET-17",
+      "category": "payouts",
+      "title": "Sub-merchant payout landed on the platform",
+      "body": "A platform uses one settlement account and then pays sub-merchants itself. A sub-merchant asked us for a missing payout that we already sent to the platform.",
+      "resolution": "Show the platform settlement id. The sub-merchant must ask the platform, not expect a second credit from us."
+    },
+    {
+      "id": "T-SET-18",
+      "category": "payouts",
+      "title": "Accountant submitted the payout file twice",
+      "body": "Two identical bank files were uploaded an hour apart. The bank accepted both, so the merchant was credited twice for one period.",
+      "resolution": "Recall or recover the second credit with the bank and keep a single payout id. Do not delete the ledger line that matches the first file."
+    },
+    {
+      "id": "T-SET-19",
+      "category": "payouts",
+      "title": "Merchant-country holiday is not our holiday",
+      "body": "Our clearing calendar was open, but the merchant's local bank was closed for a national holiday. The credit is in transit and will post when that bank reopens.",
+      "resolution": "Name the merchant's holiday and the next local banking day. This is not a failed payout."
+    },
+    {
+      "id": "T-SET-20",
+      "category": "payouts",
+      "title": "Amount is under the minimum transfer",
+      "body": "The net payout is below the contractual minimum, so treasury rolled it forward. The merchant sees a zero credit and thinks the sales vanished.",
+      "resolution": "Show the rolled balance and the minimum. The amount is added to the next payout that clears the minimum."
+    },
+    {
+      "id": "T-SET-21",
+      "category": "payouts",
+      "title": "Intermediary bank took a lift fee",
+      "body": "The payout arrived short. An intermediary bank deducted a lift fee that is not on our fee schedule. The full amount left our settlement account.",
+      "resolution": "Give the merchant the payment trace and the lift-fee code. We do not reimburse another bank's lift fee unless the contract says so."
+    },
+    {
+      "id": "T-SET-22",
+      "category": "payouts",
+      "title": "Weekly schedule versus the daily expectation",
+      "body": "The shop was moved to a weekly payout when it was onboarded. The owner still expects a credit every morning and opened a ticket on Tuesday.",
+      "resolution": "Show the weekly weekday in the contract. Do not switch the schedule inside a ticket without a signed change."
+    },
+    {
+      "id": "T-SET-23",
+      "category": "payouts",
+      "title": "Failed payout was retried and both arrived",
+      "body": "The first attempt looked failed because the bank was late with its status. A retry was sent, and then the first attempt also posted. The merchant has two credits.",
+      "resolution": "Recover the retry if the first payment is confirmed, and record both bank references. Do not send a third payment."
+    },
+    {
+      "id": "T-SET-24",
+      "category": "payouts",
+      "title": "Crypto wallet is not a payout destination",
+      "body": "The merchant entered a wallet address in the IBAN field. The file builder rejected it. No payout was created.",
+      "resolution": "Explain that payouts go to a bank account. Remove the wallet address and collect a real IBAN."
+    },
+    {
+      "id": "T-SET-25",
+      "category": "payouts",
+      "title": "PO box address rejected by the beneficiary bank",
+      "body": "The bank accepted the IBAN but returned the payment because the beneficiary address is a PO box. The scheme requires a street address for this corridor.",
+      "resolution": "Collect a street address, update the beneficiary, and resend the returned amount once."
+    },
+    {
+      "id": "T-SET-26",
+      "category": "payouts",
+      "title": "Only the euro balance was paid out",
+      "body": "The shop settles in euro and pound. The merchant looked at the combined dashboard total. This file paid only the euro balance because the pound account has no beneficiary yet.",
+      "resolution": "Show the two balances. Add a pound beneficiary before that currency can be paid. Do not convert it without an instruction."
+    },
+    {
+      "id": "T-SET-27",
+      "category": "payouts",
+      "title": "Chargeback reserve increased after a fraud spike",
+      "body": "Last week's payout was smaller because risk raised the reserve after a cluster of fraud reports. The sales themselves are valid. The extra reserve releases on the schedule risk set.",
+      "resolution": "Quote the reserve change and the review date. Do not override risk from the support ticket."
+    },
+    {
+      "id": "T-SET-28",
+      "category": "payouts",
+      "title": "Payout notice went to an old finance contact",
+      "body": "The credit arrived, but the notice email went to a bookkeeper who left the company. The new finance user never saw it and reported a missing payout.",
+      "resolution": "Confirm the credit on the bank line, then update the notice address. Do not resend the money."
+    },
+    {
+      "id": "T-SET-29",
+      "category": "payouts",
+      "title": "Statement descriptor does not match the shop name",
+      "body": "The bank statement shows the platform legal name, not the shop brand. The merchant's accountant cannot match the credit to the shop and marked it unknown.",
+      "resolution": "Give the payout id and the amount so they can match the credit. The descriptor is the platform name by scheme rules."
+    },
+    {
+      "id": "T-SET-30",
+      "category": "payouts",
+      "title": "Manual payout was posted to the wrong shop",
+      "body": "An operator typed a payout against the sibling shop in the same company. The funds reached the right bank account, but the ledger of the shop that made the sales is short.",
+      "resolution": "Move the ledger entry to the shop that owns the sales. Do not send the money again, because the bank credit is correct."
+    },
+    {
+      "id": "T-REF-03",
+      "category": "refunds",
+      "title": "Partial refund left the shipping amount",
+      "body": "The merchant refunded the goods and expected the whole charge to disappear. Shipping was a separate line and is still captured. The customer is asking about the remainder.",
+      "resolution": "Show the two lines. Refund shipping only if the merchant agrees. Do not assume a goods refund includes delivery."
+    },
+    {
+      "id": "T-REF-04",
+      "category": "refunds",
+      "title": "Refund was issued in the shop currency, not the card currency",
+      "body": "The customer paid in dollars and was refunded the euro amount shown on the order. The card statement does not match because the scheme converts again.",
+      "resolution": "Explain the two conversions and share the scheme amount. Do not send a second refund to chase the exchange difference unless the merchant over-refunded."
+    },
+    {
+      "id": "T-REF-05",
+      "category": "refunds",
+      "title": "Refund older than the scheme limit",
+      "body": "The merchant tried to refund a payment from last year. The acquirer rejected it because the scheme window has closed. The capture itself is long settled.",
+      "resolution": "Offer a manual payout to the customer only if the merchant accepts that it is outside the card refund. Do not keep retrying the gateway."
+    },
+    {
+      "id": "T-REF-06",
+      "category": "refunds",
+      "title": "Two operators refunded the same payment",
+      "body": "The refund button was used twice by two staff members a minute apart. The gateway accepted the first and rejected the second as exceeding the captured amount. One credit is enough.",
+      "resolution": "Confirm a single refund id. Tell the second operator the rejection is expected. Do not retry."
+    },
+    {
+      "id": "T-REF-07",
+      "category": "refunds",
+      "title": "Customer wants cash instead of a card credit",
+      "body": "The buyer asked the shop to hand back cash. The payment was a card sale. A cash refund would pay the customer twice if the card credit also proceeds.",
+      "resolution": "Refuse the cash refund while a card refund exists. If the merchant already handed over cash, cancel the card refund before it is submitted."
+    },
+    {
+      "id": "T-REF-08",
+      "category": "refunds",
+      "title": "Refund pending because the acquirer file is delayed",
+      "body": "The refund is accepted in our ledger and not yet visible at the issuer. The acquirer batch for refunds has not been acknowledged today.",
+      "resolution": "Give the refund id and the batch date. Ask the customer to wait for the issuer. Do not create a second refund."
+    },
+    {
+      "id": "T-REF-09",
+      "category": "refunds",
+      "title": "Gift card refund cannot go back to the card",
+      "body": "Part of the order was paid with a gift card. That portion cannot be pushed to the bank card. It has to return to store credit.",
+      "resolution": "Split the explanation: card portion to the card, gift-card portion to store credit. Do not put the gift-card amount on the bank card."
+    },
+    {
+      "id": "T-REF-10",
+      "category": "refunds",
+      "title": "Refund webhook arrived before the dashboard",
+      "body": "The merchant's system received a refund webhook and reversed the order, but our dashboard still showed the payment captured for a minute. They issued a second refund from the dashboard.",
+      "resolution": "Cancel or recover the duplicate if both were accepted. The webhook and the dashboard were the same refund if only one id exists."
+    },
+    {
+      "id": "T-REF-11",
+      "category": "refunds",
+      "title": "Tax was not refunded with the goods",
+      "body": "The goods amount was refunded and the tax line stayed. The customer's receipt still shows tax. The merchant thought tax would follow automatically.",
+      "resolution": "Refund the tax line as its own amount if the goods refund is final. Show that tax is a separate captured component."
+    },
+    {
+      "id": "T-REF-12",
+      "category": "refunds",
+      "title": "Chargeback arrived after a refund",
+      "body": "The merchant refunded the buyer and then a chargeback was filed for the same payment. The account is being debited twice unless the chargeback is reversed.",
+      "resolution": "Send the refund evidence to the chargeback case. Do not refund a third time while the dispute is open."
+    },
+    {
+      "id": "T-REF-13",
+      "category": "refunds",
+      "title": "Refund to a virtual card that has been replaced",
+      "body": "The original card was a single-use virtual card. The refund credit has nowhere to settle. The issuer has not supplied a replacement account.",
+      "resolution": "Ask the customer to contact the issuer with the refund reference. Do not pay a personal account the merchant does not control."
+    },
+    {
+      "id": "T-REF-14",
+      "category": "refunds",
+      "title": "Partial capture then a full refund attempt",
+      "body": "Only part of the authorization was captured. The operator typed the authorized amount into the refund box. The gateway rejected the refund as larger than the capture.",
+      "resolution": "Refund no more than the captured amount, or capture the rest first if the goods shipped. Do not void a payment that is already captured."
+    },
+    {
+      "id": "T-REF-15",
+      "category": "refunds",
+      "title": "Subscription refund for one cycle only",
+      "body": "The customer cancelled and expected every past charge back. The merchant agreed to refund the latest cycle. Older cycles were delivered and stay captured.",
+      "resolution": "Refund the latest invoice id only. List the older invoices as delivered so a second agent does not refund those too."
+    },
+    {
+      "id": "T-REF-16",
+      "category": "refunds",
+      "title": "Offline refund was marked done but never sent",
+      "body": "A note on the payment says refunded by hand, but there is no gateway refund id and the customer's card was not credited. The note was a promise, not a transaction.",
+      "resolution": "Submit a real refund if the merchant still wants it, and do not treat the note as proof of a credit."
+    },
+    {
+      "id": "T-FEE-03",
+      "category": "fees",
+      "title": "Scheme fee appeared after the payout was closed",
+      "body": "The payout net was calculated before a scheme fee assessment arrived. The assessment is now a negative line on the next payout. The merchant thinks the next payout is wrong.",
+      "resolution": "Show the assessment invoice and the next-payout line. Do not reopen the closed payout."
+    },
+    {
+      "id": "T-FEE-04",
+      "category": "fees",
+      "title": "Refund fee is not returned when the payment is refunded",
+      "body": "The merchant refunded a sale and expected the processing fee to come back as well. The contract keeps the processing fee on refunded volume.",
+      "resolution": "Quote the fee clause. Do not credit the fee unless a separate goodwill adjustment is approved."
+    },
+    {
+      "id": "T-FEE-05",
+      "category": "fees",
+      "title": "Cross-border fee on a card that looked local",
+      "body": "The card BIN is issued abroad even though the shopper is in the same country. A cross-border fee was added. The merchant priced the order as domestic.",
+      "resolution": "Show the BIN country and the cross-border row. The shopper's location does not set the card region."
+    },
+    {
+      "id": "T-FEE-06",
+      "category": "fees",
+      "title": "Chargeback fee billed before the case is lost",
+      "body": "A dispute was opened and a chargeback fee posted the same day. The merchant wants the fee back because they might win. The contract bills the fee when the dispute is opened.",
+      "resolution": "Explain the fee trigger. If they win, the disputed amount returns and the fee does not, unless the contract says otherwise."
+    },
+    {
+      "id": "T-FEE-07",
+      "category": "fees",
+      "title": "Authorization fee on a payment that was voided",
+      "body": "The merchant voided an authorization and still sees a small fee. The void removes the capture, not the authorization fee.",
+      "resolution": "Point at the authorization fee line. Do not describe the void as a full reversal of cost."
+    },
+    {
+      "id": "T-FEE-08",
+      "category": "fees",
+      "title": "Blended rate versus interchange plus plus",
+      "body": "The merchant compared a blended quote from another provider with our interchange-plus invoice. The invoice shows interchange, scheme fees, and our markup on separate lines.",
+      "resolution": "Add the three lines before comparing with a blended quote. Do not hide interchange inside the markup."
+    },
+    {
+      "id": "T-FEE-09",
+      "category": "fees",
+      "title": "Fee credited twice after a billing correction",
+      "body": "Support credited a disputed fee and the billing job also reversed it. The merchant has two credits for one fee.",
+      "resolution": "Reverse one of the credits and leave a note with both ids. Do not take the fee a second time."
+    },
+    {
+      "id": "T-FEE-10",
+      "category": "fees",
+      "title": "Premium support fee on a plan they thought was free",
+      "body": "A premium support subscription billed this month. The merchant says they never turned it on. The account shows an owner accepted the plan on a dated screen.",
+      "resolution": "Show the acceptance record. Cancel future months if they ask, and do not wipe the month already billed without approval."
+    },
+    {
+      "id": "T-FEE-11",
+      "category": "fees",
+      "title": "Currency conversion fee on a refund",
+      "body": "The refund is smaller than the original charge by a conversion fee. The merchant expected a penny-for-penny credit. The conversion fee is not part of the refunded goods.",
+      "resolution": "Show the conversion fee as its own line. Do not gross up the refund to the original charge."
+    },
+    {
+      "id": "T-FEE-12",
+      "category": "fees",
+      "title": "Terminal rental invoiced after the terminal was returned",
+      "body": "A card reader was shipped back, but the rental fee billed for the following month. The return scan is dated before the billing run.",
+      "resolution": "Credit the rental month that started after the return scan. Do not credit months when the reader was still at the shop."
+    },
+    {
+      "id": "T-FEE-13",
+      "category": "fees",
+      "title": "PCI non-compliance fee",
+      "body": "A quarterly fee posted because the PCI questionnaire is expired. The merchant thought fees were only per transaction. No cards were stored by us.",
+      "resolution": "Send the questionnaire link. The fee stops after the next clean scan; it is not a fine for a breach."
+    },
+    {
+      "id": "T-FEE-14",
+      "category": "fees",
+      "title": "Instant payout fee versus standard payout",
+      "body": "The merchant used instant payout and was charged a percent on top of the normal fee. They thought instant only changed the arrival time.",
+      "resolution": "Show the instant-payout fee next to the standard fee. Future payouts can be switched back to the standard schedule."
+    },
+    {
+      "id": "T-FEE-15",
+      "category": "fees",
+      "title": "Fee waiver expired at the end of the trial",
+      "body": "The first month had no processing fee. The second invoice includes the normal rate. The merchant calls it a surprise increase.",
+      "resolution": "Quote the trial end date and the rate that applies now. Do not extend the waiver from a ticket."
+    },
+    {
+      "id": "T-ONB-03",
+      "category": "onboarding",
+      "title": "Company number does not match the registry name",
+      "body": "The application uses a trading name. The company number belongs to a different legal name. Review cannot approve the shop.",
+      "resolution": "Ask for the registered legal name that belongs to that number, or a corrected number. Do not approve on the trading name alone."
+    },
+    {
+      "id": "T-ONB-04",
+      "category": "onboarding",
+      "title": "Website is a placeholder with no goods",
+      "body": "Underwriting opened the website and found a coming-soon page. There is no price, no delivery policy, and no contact page. The application is otherwise complete.",
+      "resolution": "Ask the merchant to publish the offer, the refund policy, and a contact page, then request a fresh review."
+    },
+    {
+      "id": "T-ONB-05",
+      "category": "onboarding",
+      "title": "Director is under 18 on the submitted date of birth",
+      "body": "The director's date of birth makes them a minor. The registry extract lists a different adult director. The form and the extract disagree.",
+      "resolution": "Ask which person actually directs the company and collect that adult's documents. Do not contract with the minor."
+    },
+    {
+      "id": "T-ONB-06",
+      "category": "onboarding",
+      "title": "Bank letter is older than 90 days",
+      "body": "The bank letter confirms the account, but it is dated last year. Policy wants a letter or statement from the last 90 days.",
+      "resolution": "Request a recent statement. Do not accept the old letter even though the IBAN matches."
+    },
+    {
+      "id": "T-ONB-07",
+      "category": "onboarding",
+      "title": "Unsupported country for the selling entity",
+      "body": "The merchant wants to contract from a country we do not support for the selling entity. They already live in a supported country as a person. The company is elsewhere.",
+      "resolution": "Explain that the selling entity's country is what matters. Offer to apply with a supported entity. Do not start live traffic."
+    },
+    {
+      "id": "T-ONB-08",
+      "category": "onboarding",
+      "title": "High-risk goods were not declared",
+      "body": "The website sells age-restricted goods that were not on the application. Underwriting paused the shop after a crawl. The merchant says the products are a small part of the catalog.",
+      "resolution": "The shop stays paused until those goods are removed or a high-risk review is approved. Do not turn the shop live from this ticket."
+    },
+    {
+      "id": "T-ONB-09",
+      "category": "onboarding",
+      "title": "Duplicate application for the same company number",
+      "body": "A second application arrived for a company that already has a live shop. The new form uses a different email. Risk treats it as a duplicate, not a new merchant.",
+      "resolution": "Ask whether they want another shop on the existing account. Do not open a second contract for the same company number."
+    },
+    {
+      "id": "T-ONB-10",
+      "category": "onboarding",
+      "title": "Proof of address is a mobile-phone bill we cannot accept",
+      "body": "The owner uploaded a mobile-phone bill as proof of address. Policy accepts a bank statement or a utility bill, not a phone bill.",
+      "resolution": "Request a bank statement or a utility bill dated within 90 days. The phone bill can stay on the file but does not satisfy the check."
+    },
+    {
+      "id": "T-ONB-11",
+      "category": "onboarding",
+      "title": "VAT number is invalid for the declared country",
+      "body": "The VAT number fails the country check. The prefix belongs to a different member state than the company address. Tax on the contract cannot be set.",
+      "resolution": "Ask for the VAT number that matches the company country, or confirm they are not registered. Do not invent a tax status."
+    },
+    {
+      "id": "T-ONB-12",
+      "category": "onboarding",
+      "title": "Owner email is a shared inbox",
+      "body": "The owner address is a shared support inbox. We need a named mailbox for contracts and for security alerts. The shared inbox can stay as a copy.",
+      "resolution": "Collect a named owner email and keep the shared inbox as a notification copy. Do not send the password reset only to the shared box."
+    },
+    {
+      "id": "T-ONB-13",
+      "category": "onboarding",
+      "title": "Application stuck because a shareholder will not sign",
+      "body": "One shareholder above the threshold has not signed the declaration. The others have. The application cannot move with a missing signature.",
+      "resolution": "Wait for that signature or a structure chart that shows they are below the threshold. Do not accept a verbal approval."
+    },
+    {
+      "id": "T-ONB-14",
+      "category": "onboarding",
+      "title": "Live key was created before review finished",
+      "body": "A live API key exists while underwriting is still open. A developer copied it into production. Live charges are being blocked and the merchant sees declines.",
+      "resolution": "Revoke that live key until approval, and confirm they use the test key meanwhile. Do not approve the shop to make the declines stop."
+    },
+    {
+      "id": "T-ONB-15",
+      "category": "onboarding",
+      "title": "Franchise applied with the franchisor's company documents",
+      "body": "A local franchisee uploaded the franchisor's incorporation pack. The shop will be operated by a different company. The documents describe the wrong entity.",
+      "resolution": "Ask for the franchisee's own incorporation and bank letter. The brand license can be attached, but it does not replace the seller's documents."
+    },
+    {
+      "id": "T-KYC-04",
+      "category": "verification",
+      "title": "Document glare hides the date of birth",
+      "body": "The passport photo has a lamp glare across the date of birth. The machine-readable line is present, so this is not DOC-4412. The reviewer cannot read the date.",
+      "resolution": "Ask for a photo without glare, taken in daylight. Do not tell the customer the passport is expired."
+    },
+    {
+      "id": "T-KYC-05",
+      "category": "verification",
+      "title": "Utility bill is in a partner's name",
+      "body": "The proof of address is a utility bill for a person who is not the applicant and not on the company. The address itself matches the form.",
+      "resolution": "Ask for a bill in the applicant's name or a marriage or tenancy document that links the names. The address match alone is not enough."
+    },
+    {
+      "id": "T-KYC-06",
+      "category": "verification",
+      "title": "National ID is accepted but the passport scan failed",
+      "body": "The customer insists the passport upload is impossible on their phone. Policy allows a national identity card in this country. They have not been told that.",
+      "resolution": "Offer the national identity card as the document. Do not keep asking for the same passport file."
+    },
+    {
+      "id": "T-KYC-07",
+      "category": "verification",
+      "title": "Name on the document includes a middle name the form omitted",
+      "body": "The check failed because the form has two names and the passport has three. It is the same person. The match score dipped below the threshold.",
+      "resolution": "Add the middle name to the form and rerun the check. Do not ask for a different document."
+    },
+    {
+      "id": "T-KYC-08",
+      "category": "verification",
+      "title": "Customer uploaded a residence permit instead of a passport",
+      "body": "The file is a residence permit. For this corridor the primary document must be a passport. The permit can support the address, but it does not replace the passport.",
+      "resolution": "Ask for the passport and keep the permit as supporting evidence. Do not reject the person as fraudulent."
+    },
+    {
+      "id": "T-KYC-09",
+      "category": "verification",
+      "title": "Video check failed because the audio was muted",
+      "body": "The liveness video has a face but no audio, and the script asks the customer to say a phrase. The face match itself was fine.",
+      "resolution": "Ask for a new video with the sound on and the phrase spoken. This is not a portrait mismatch."
+    },
+    {
+      "id": "T-KYC-10",
+      "category": "verification",
+      "title": "Document country is sanctioned for onboarding",
+      "body": "The passport is genuine and in date, but we do not onboard holders of that document as the contracting party. The check did not return DOC-4412 or DOC-4408.",
+      "resolution": "Explain the country restriction. Do not ask them to crop or re-upload the same passport."
+    },
+    {
+      "id": "T-KYC-11",
+      "category": "verification",
+      "title": "Serial number on the document is unreadable",
+      "body": "The photo is complete and the dates are clear, but the document number is blurred. Review cannot file the number. There is no crop of the machine-readable line.",
+      "resolution": "Ask for a sharper photo of the number. Do not quote DOC-4412, which is reserved for a missing machine-readable line."
+    },
+    {
+      "id": "T-KYC-12",
+      "category": "verification",
+      "title": "Customer submitted a black-and-white photocopy",
+      "body": "The upload is a photocopy, not a photo of the original. Color security features cannot be checked. The text is readable.",
+      "resolution": "Ask for a color photo of the original document. A cleaner photocopy is still a photocopy."
+    },
+    {
+      "id": "T-KYC-13",
+      "category": "verification",
+      "title": "Selfie was a photo of another photo",
+      "body": "The liveness check flagged a picture of a printed portrait. The document portrait matches that printed picture. This is not poor lighting.",
+      "resolution": "Ask the customer to take a live selfie. Do not accept another photo of the same printout."
+    },
+    {
+      "id": "T-KYC-14",
+      "category": "verification",
+      "title": "Two documents uploaded in one file",
+      "body": "The customer combined a passport and a driving licence into one PDF. The checker read the licence first and scored the wrong document type.",
+      "resolution": "Ask for one file per document, passport first. Do not tell them the passport failed."
+    },
+    {
+      "id": "T-KYC-15",
+      "category": "verification",
+      "title": "Date format was read as month-first",
+      "body": "The expiry was entered as 04/05 and stored as April instead of May. The document is valid. The parsed date made it look expired for a few weeks.",
+      "resolution": "Correct the locale of the date and clear the false DOC-4408. Do not ask for a new passport."
+    },
+    {
+      "id": "T-PAY-03",
+      "category": "payments",
+      "title": "Wallet payment shows the wallet email, not the card",
+      "body": "The shopper paid with a wallet. The receipt shows the wallet address, and the customer does not recognize it as their card. The capture is a single successful payment.",
+      "resolution": "Explain the wallet receipt. Do not refund a successful payment just because the receipt text looks unfamiliar."
+    },
+    {
+      "id": "T-PAY-04",
+      "category": "payments",
+      "title": "Authorization expired before capture",
+      "body": "The shop captured a day after the authorization expired. The capture was declined. The goods are packed and the customer was not charged.",
+      "resolution": "Ask the shopper to pay again. Do not retry the expired authorization, and do not refund a charge that does not exist."
+    },
+    {
+      "id": "T-PAY-05",
+      "category": "payments",
+      "title": "Partial capture for a split shipment",
+      "body": "The first parcel shipped and was captured. The second is still in the warehouse. The customer sees one charge and thinks the whole order was taken.",
+      "resolution": "Explain the partial capture and that the rest is captured only when it ships. Do not capture the unshipped part early."
+    },
+    {
+      "id": "T-PAY-06",
+      "category": "payments",
+      "title": "Declined for insufficient funds, not a fraud block",
+      "body": "The issuer declined with insufficient funds. The merchant's fraud rules did not run. The shopper believes they are blocked by our risk system.",
+      "resolution": "Tell the merchant it is an issuer funds decline. Ask the shopper to use another card. Do not add them to a block list."
+    },
+    {
+      "id": "T-PAY-07",
+      "category": "payments",
+      "title": "Soft decline asks for authentication that was skipped",
+      "body": "The issuer returned a soft decline asking for authentication. The shop's integration ignored it and showed a hard failure. A retry with authentication can still succeed.",
+      "resolution": "Point the developer at the authentication-required status. Do not tell the shopper the card is banned."
+    },
+    {
+      "id": "T-PAY-08",
+      "category": "payments",
+      "title": "Payment succeeded and the order page timed out",
+      "body": "The shopper saw an error page, but the payment id is captured. They paid again. There are now two captures and one order.",
+      "resolution": "Refund the second capture. Show both payment ids. The first payment is the one that belongs to the order."
+    },
+    {
+      "id": "T-PAY-09",
+      "category": "payments",
+      "title": "Delayed notification made the shop cancel a good payment",
+      "body": "The success webhook was late, so the shop cancelled the order and told the customer it failed. The capture is still live.",
+      "resolution": "Refund because the shop cancelled the order, and fix the webhook timeout. Do not capture it again."
+    },
+    {
+      "id": "T-PAY-10",
+      "category": "payments",
+      "title": "Currency on the checkout differed from the shop currency",
+      "body": "The buyer checked out in pounds on a euro shop because a browser plugin changed the currency. The capture is in pounds. The merchant expected euros.",
+      "resolution": "Show the presentment currency the shopper confirmed. Do not convert the capture after the fact."
+    },
+    {
+      "id": "T-PAY-11",
+      "category": "payments",
+      "title": "Recurring payment failed after the card expired",
+      "body": "A subscription renewal declined because the card on file is expired. The customer still has access from the previous period until tonight.",
+      "resolution": "Ask the customer to update the card. Do not retry the expired card all day, and do not refund the previous paid period."
+    },
+    {
+      "id": "T-PAY-12",
+      "category": "payments",
+      "title": "Manual key entry was blocked by the shop's own rule",
+      "body": "A phone order was declined. The merchant's rule rejects card numbers that are typed rather than taken on a reader. Our risk system did not see the payment.",
+      "resolution": "Show the merchant rule that blocked key entry. They can take the payment on a reader. Do not disable the rule from support."
+    },
+    {
+      "id": "T-PAY-13",
+      "category": "payments",
+      "title": "Tip was captured as a second payment",
+      "body": "The till added a tip as a new charge instead of adjusting the open tab. The customer sees the meal and the tip as two payments.",
+      "resolution": "If the tip is legitimate, explain the two captures. If the customer refused the tip, refund only the tip payment."
+    },
+    {
+      "id": "T-PAY-14",
+      "category": "payments",
+      "title": "Offline store-and-forward uploaded a voided sale",
+      "body": "The terminal was offline, the cashier voided the sale, and the terminal later uploaded the original approval. The customer was charged for a sale the receipt says was voided.",
+      "resolution": "Refund the uploaded capture and check the terminal's offline queue. Do not void it, because it is already captured."
+    },
+    {
+      "id": "T-PAY-15",
+      "category": "payments",
+      "title": "Bank transfer reference was missing so the payment is unmatched",
+      "body": "The customer sent a bank transfer without the payment reference. The money is in the collection account and is not attached to the order. The order still shows unpaid.",
+      "resolution": "Match the transfer by amount and sender once the customer provides the receipt, then mark the order paid. Do not ask them to pay again."
+    },
+    {
+      "id": "T-ACC-03",
+      "category": "account access",
+      "title": "Two-factor device was replaced",
+      "body": "The owner has a new phone and cannot complete the sign-in prompt. Backup codes were never saved. Staff can still sign in. Password reset does not turn off the second factor.",
+      "resolution": "Verify the owner with the documents on file and reset the second factor. Do not disable it permanently."
+    },
+    {
+      "id": "T-ACC-04",
+      "category": "account access",
+      "title": "SSO user cannot use the password form",
+      "body": "The company enforces single sign-on. The owner is typing a password into our form and it will never work. There is no lockout because the password is not checked.",
+      "resolution": "Send them through the company identity provider. Do not set a local password while SSO is required."
+    },
+    {
+      "id": "T-ACC-05",
+      "category": "account access",
+      "title": "Invite expired before the new user opened it",
+      "body": "A finance user was invited last month and opened the link today. The invite is expired. They think their email is blocked.",
+      "resolution": "Send a fresh invite. Do not create the user by hand with a temporary password in the ticket."
+    },
+    {
+      "id": "T-ACC-06",
+      "category": "account access",
+      "title": "Session revoked after a password change on another device",
+      "body": "The owner changed the password on a laptop and the shop tablet was signed out. They believe the tablet was hacked. The audit log shows the password change and then the revoke.",
+      "resolution": "Explain the revoke. They can sign in on the tablet with the new password. Do not reset two-factor."
+    },
+    {
+      "id": "T-ACC-07",
+      "category": "account access",
+      "title": "IP allow list blocked a home network",
+      "body": "The account allows only the office range. The owner is at home and receives a network error, not a password error. Staff at the office can sign in.",
+      "resolution": "Add the home address only if the owner requests it, or ask them to use the office network. Do not turn the allow list off by default."
+    },
+    {
+      "id": "T-ACC-08",
+      "category": "account access",
+      "title": "User is disabled, not locked",
+      "body": "The login says the user is disabled. A lockout expires on its own. This user was disabled by an owner after they left the company. They still have the old password.",
+      "resolution": "Leave the user disabled. An owner can re-enable them if they have returned. Do not run a password reset for a disabled user."
+    },
+    {
+      "id": "T-ACC-09",
+      "category": "account access",
+      "title": "API key was rolled and the old key is still in the plugin",
+      "body": "The shop rolled the secret key. The checkout plugin still has the old key, so live payments fail with an authentication error. Dashboard logins work.",
+      "resolution": "Tell them to paste the new key into the plugin. Do not roll the key a second time."
+    },
+    {
+      "id": "T-ACC-10",
+      "category": "account access",
+      "title": "Read-only analyst tried to change bank details",
+      "body": "An analyst attempted to edit the IBAN and the form is disabled. They are worried the account is frozen. Payouts are still going out.",
+      "resolution": "Explain the role. An owner or a finance admin must change bank details. Do not unfreeze anything, because nothing is frozen."
+    },
+    {
+      "id": "T-ACC-11",
+      "category": "account access",
+      "title": "Email change is waiting for confirmation on the old address",
+      "body": "The owner asked to move the login to a new email. The confirmation is sitting on the old mailbox they cannot open. The login email has not changed yet.",
+      "resolution": "Verify identity and complete the email change from support tools if policy allows, or restore access to the old mailbox first. Do not leave two active login emails."
+    },
+    {
+      "id": "T-ACC-12",
+      "category": "account access",
+      "title": "Shared login tripped the new-device check",
+      "body": "Several people use one user, so every new browser asks for a device check. They call it a random lockout. The password is correct.",
+      "resolution": "Ask them to create a user per person. Do not turn off device checks on a shared login."
+    },
+    {
+      "id": "T-ACC-13",
+      "category": "account access",
+      "title": "Owner died and a relative wants the payout account",
+      "body": "A relative asked for access and for the remaining balance. They are not on the mandate. Staff users are still active.",
+      "resolution": "Do not grant access or change the bank account from this request. Ask for the legal authority the compliance checklist names."
+    },
+    {
+      "id": "T-ACC-14",
+      "category": "account access",
+      "title": "Password manager filled the test-shop password into live",
+      "body": "The owner has two shops. The password manager submitted the test-shop password on the live shop and locked that login. The test shop is unaffected.",
+      "resolution": "Reset the live-shop password after verifying the owner. Ask them to store the two logins as separate entries."
+    },
+    {
+      "id": "T-ACC-15",
+      "category": "account access",
+      "title": "Audit export is missing because the role cannot download it",
+      "body": "A finance user can see payments but the audit export button is hidden. They think the records were deleted. The rows are on screen.",
+      "resolution": "The export right belongs to the owner role. Offer the owner to export, or grant export if the owner approves. The rows are not deleted."
+    },
+    {
+      "id": "T-SET-31",
+      "category": "payouts",
+      "title": "Payout currency account has no incoming route",
+      "body": "The merchant asked for a payout in Swedish krona. We can hold that balance, but the banking partner has no krona route this month. The euro balance is unaffected.",
+      "resolution": "Pay the euro balance if they want it, and leave the krona balance until a route exists. Do not convert it silently."
+    },
+    {
+      "id": "T-SET-32",
+      "category": "payouts",
+      "title": "Ledger payout includes a sale that was later cancelled",
+      "body": "A sale was cancelled after the payout file was sealed. The payout still contains that sale. The cancellation will reduce the next payout.",
+      "resolution": "Explain the timing. Do not edit the sealed file. Show the cancellation on the next statement."
+    },
+    {
+      "id": "T-SET-33",
+      "category": "payouts",
+      "title": "Beneficiary bank is offline for maintenance",
+      "body": "The payout was accepted by the scheme and is waiting at the beneficiary bank, which published a maintenance window. Our status is sent, not failed.",
+      "resolution": "Share the bank's window. Do not resend the payout while it is in that queue."
+    },
+    {
+      "id": "T-SET-34",
+      "category": "payouts",
+      "title": "Payout reference reused from last month",
+      "body": "The merchant's accountant reused last month's payment reference. Their bank matched the new credit to the old invoice and marked this month unpaid.",
+      "resolution": "Give them the new payout id and amount so they can unmatch it. The credit itself is this month's money."
+    },
+    {
+      "id": "T-SET-35",
+      "category": "payouts",
+      "title": "Company sold and the payout still uses the old entity",
+      "body": "The shop was sold. The contract and the bank account still belong to the seller. The buyer is asking us to divert the payout.",
+      "resolution": "Keep paying the contracted entity. A novation has to be signed before the beneficiary changes."
+    },
+    {
+      "id": "T-SET-36",
+      "category": "payouts",
+      "title": "Withholding for an open fraud review",
+      "body": "Risk is holding this payout while a fraud review is open. The sales look normal to the merchant. The hold is not a fee and not a holiday delay.",
+      "resolution": "Tell them the review id and that the payout stays put until risk releases it. Do not promise a date."
+    },
+    {
+      "id": "T-REF-17",
+      "category": "refunds",
+      "title": "Refund requested on a payment made by invoice",
+      "body": "The customer paid by bank invoice, not by card. The refund button on the card payment screen does not apply. The merchant needs to return the transfer.",
+      "resolution": "Instruct a payout back to the payer's account with the invoice id. Do not look for a card credit that was never taken."
+    },
+    {
+      "id": "T-REF-18",
+      "category": "refunds",
+      "title": "Store credit was issued and the customer also wants the card",
+      "body": "The shop already added store credit. The customer now wants the card refund as well. Doing both would pay them twice.",
+      "resolution": "If they choose the card, remove the store credit first and then refund the card. Do not leave both in place."
+    },
+    {
+      "id": "T-REF-19",
+      "category": "refunds",
+      "title": "Refund amount used the discounted price wrong",
+      "body": "The order was discounted. The operator refunded the pre-discount price and the gateway rejected the excess. Nothing was credited.",
+      "resolution": "Retry with the amount actually captured. Show the discount line so the next attempt is not high again."
+    },
+    {
+      "id": "T-REF-20",
+      "category": "refunds",
+      "title": "Marketplace refund has to be approved by the seller",
+      "body": "A marketplace buyer asked us for a refund. The seller has not agreed. Our role is to pass the request, not to pull the seller's balance without that approval.",
+      "resolution": "Send the request to the seller. Do not refund from the platform balance unless the marketplace rules say the platform stands in."
+    },
+    {
+      "id": "T-REF-21",
+      "category": "refunds",
+      "title": "Currency refund rounded differently from the charge",
+      "body": "The refund of a full order differs by one cent from the charge because of rounding on the converted currency. The merchant wants the cent forced.",
+      "resolution": "Leave the scheme amount. A one-cent conversion remainder is not a second refund."
+    },
+    {
+      "id": "T-REF-22",
+      "category": "refunds",
+      "title": "Customer returned the goods to the wrong shop",
+      "body": "The buyer posted the parcel to another branch. That branch does not have the payment. The original shop has not received the return, so it has not refunded.",
+      "resolution": "The original shop refunds only after it accepts the return. Do not refund from the branch that only held the box."
+    },
+    {
+      "id": "T-FEE-16",
+      "category": "fees",
+      "title": "Paper statement fee on an electronic account",
+      "body": "A paper statement fee appeared. The account is set to electronic statements, but one month was switched to paper by a support note and never switched back.",
+      "resolution": "Credit that paper fee if the merchant did not ask for paper, and set statements back to electronic."
+    },
+    {
+      "id": "T-FEE-17",
+      "category": "fees",
+      "title": "Fee schedule on the contract is an old version",
+      "body": "The merchant is reading a rate card from last year. The current card was accepted when they added a new shop. The invoice matches the new card.",
+      "resolution": "Send the accepted card and the date. Do not invoice the old card."
+    },
+    {
+      "id": "T-FEE-18",
+      "category": "fees",
+      "title": "DCC fee charged on a card the shopper did not choose",
+      "body": "Dynamic currency conversion was applied. The shopper says they were not offered a choice. The receipt shows the conversion was selected on the terminal.",
+      "resolution": "Share the terminal receipt. If the choice was not actually offered, refund the conversion markup only, not the sale."
+    },
+    {
+      "id": "T-FEE-19",
+      "category": "fees",
+      "title": "Monthly fee billed to a shop that never went live",
+      "body": "An application was started and a monthly account fee billed. Underwriting never approved the shop, so it never took a payment.",
+      "resolution": "Waive the fee if the contract starts at go-live, and close the unfinished application. Do not treat it as processing volume."
+    },
+    {
+      "id": "T-FEE-20",
+      "category": "fees",
+      "title": "Refund of a fee was posted to the wrong shop",
+      "body": "A goodwill fee credit was applied to the sibling shop. The shop that was overcharged still shows the fee.",
+      "resolution": "Move the credit to the shop that paid the fee. Do not credit both."
+    },
+    {
+      "id": "T-ONB-16",
+      "category": "onboarding",
+      "title": "Brand name trademark complaint during review",
+      "body": "A third party says the shop name infringes a mark. Underwriting will not approve while that complaint is open. The company documents are fine.",
+      "resolution": "Pause review and ask the merchant for the right to use the name, or a different shop name. Do not ignore the complaint."
+    },
+    {
+      "id": "T-ONB-17",
+      "category": "onboarding",
+      "title": "Processing history from another provider was not attached",
+      "body": "The volume they want is above the limit we give a brand-new merchant. They have history elsewhere and did not upload the statements.",
+      "resolution": "Ask for three months of statements from the previous provider. Do not raise the limit on a description of volume."
+    },
+    {
+      "id": "T-ONB-18",
+      "category": "onboarding",
+      "title": "Applicant wants to process for other shops",
+      "body": "The form says the company will take payments for unrelated shops and pay them later. That is aggregation, which this application does not cover.",
+      "resolution": "Decline aggregation or send them to the platform program. Do not approve a single-shop contract for that use."
+    },
+    {
+      "id": "T-ONB-19",
+      "category": "onboarding",
+      "title": "Registered address is a registered-agent office only",
+      "body": "The company address is a registered agent. Policy also wants a place where the business actually operates. The agent letter is not that place.",
+      "resolution": "Ask for the operating address and a proof of it. Keep the registered office on the company record."
+    },
+    {
+      "id": "T-ONB-20",
+      "category": "onboarding",
+      "title": "Signatory is an employee without authority",
+      "body": "The person who signed the contract is an employee. The registry does not list them as a director, and there is no power of attorney.",
+      "resolution": "Ask for a director's signature or a power of attorney. The employee can stay as a user afterward."
+    },
+    {
+      "id": "T-KYC-16",
+      "category": "verification",
+      "title": "Driving licence used where only a passport is allowed",
+      "body": "The customer uploaded a driving licence. In this corridor a licence is not a primary identity document. The photo is clear and in date.",
+      "resolution": "Ask for a passport. Do not fail them for glare or expiry, because those are not the problem."
+    },
+    {
+      "id": "T-KYC-17",
+      "category": "verification",
+      "title": "Surname changed and the document shows the former name",
+      "body": "The form uses a new surname. The passport still has the former name. There is no marriage or deed evidence in the file.",
+      "resolution": "Ask for the change-of-name document, then keep both names on the check. Do not tell them the passport is fake."
+    },
+    {
+      "id": "T-KYC-18",
+      "category": "verification",
+      "title": "Face check blocked by a religious head covering",
+      "body": "The customer wears a covering that leaves the face visible. The automated crop expected hair and failed. A reviewer has not looked yet.",
+      "resolution": "Send the case to a manual review. Do not ask them to remove the covering."
+    },
+    {
+      "id": "T-KYC-19",
+      "category": "verification",
+      "title": "Document is valid but the chip read failed",
+      "body": "A chip passport was read and the chip authentication failed. The printed page is fine. The customer tried twice on the same phone.",
+      "resolution": "Ask for a photo of the printed page and a different device for the chip, or accept the printed page if policy allows after two chip failures."
+    },
+    {
+      "id": "T-KYC-20",
+      "category": "verification",
+      "title": "Applicant submitted a sibling's document",
+      "body": "The portrait and the name belong to a different person in the same household. The address matches. This is not a crop or an expiry problem.",
+      "resolution": "Stop the check and ask for the applicant's own document. Do not link the sibling's document to this person."
+    },
+    {
+      "id": "T-PAY-16",
+      "category": "payments",
+      "title": "Preorder captured before the goods existed",
+      "body": "The shop captured a preorder at checkout. The goods are not made yet. The customer wants the money held, not taken. The capture is already settled.",
+      "resolution": "If the shop's policy allows, refund and take a new authorization when it ships. Do not leave a settled capture described as a hold."
+    },
+    {
+      "id": "T-PAY-17",
+      "category": "payments",
+      "title": "Card testing caused a burst of small approvals",
+      "body": "Dozens of tiny approvals hit one card in a minute. The real shopper did not make them. Risk stopped further attempts. One small capture remains.",
+      "resolution": "Refund the stray capture and keep the block on the pattern. Do not refund the shopper's earlier genuine order from last week."
+    },
+    {
+      "id": "T-PAY-18",
+      "category": "payments",
+      "title": "Installments were set up as separate full charges",
+      "body": "The shopper agreed to three installments. The integration charged the full price three times. Three captures exist for one order.",
+      "resolution": "Refund two of the captures and leave one. Then fix the integration. Do not refund all three."
+    },
+    {
+      "id": "T-PAY-19",
+      "category": "payments",
+      "title": "Cash on delivery was recorded as a card payment",
+      "body": "The order is cash on delivery. A test card payment was left attached to it from a plugin bug. The customer will pay the courier and must not also be captured.",
+      "resolution": "Void or refund the test capture before delivery. Mark the order as cash. Do not capture it when the courier collects cash."
+    },
+    {
+      "id": "T-PAY-20",
+      "category": "payments",
+      "title": "Merchant descriptor on the card statement is a city they never visited",
+      "body": "The statement shows our acquirer's city. The shopper thinks the charge is fraud from that city. The payment id matches their order.",
+      "resolution": "Show the order and explain the acquirer city. Do not refund a recognized order only because of the city line."
+    },
+    {
+      "id": "T-ACC-16",
+      "category": "account access",
+      "title": "Billing contact cannot see the shop dashboard",
+      "body": "The billing contact receives invoices and cannot open the shop. They are not a user. They believe the invoice login should work for payments too.",
+      "resolution": "Create a user if an owner asks. The invoice mailbox is not a dashboard login."
+    },
+    {
+      "id": "T-ACC-17",
+      "category": "account access",
+      "title": "Recovery codes were used up",
+      "body": "The owner used the last backup code and is now stuck. The password is correct. Staff sessions are still valid.",
+      "resolution": "Verify the owner and issue a new second factor and new backup codes. Do not leave the account without a second factor."
+    },
+    {
+      "id": "T-ACC-18",
+      "category": "account access",
+      "title": "Closed shop still allows a login but no payments",
+      "body": "The shop was closed. The owner can sign in and read history. New charges are rejected. They think the closure did not happen.",
+      "resolution": "Show the closed status and the history they can still export. Do not reopen the shop from a payments complaint."
+    },
+    {
+      "id": "T-ACC-19",
+      "category": "account access",
+      "title": "Developer key is restricted to a server IP",
+      "body": "A laptop test fails with an authentication error. The secret is valid only from the production server. The dashboard user is fine.",
+      "resolution": "Explain the IP restriction. Do not rotate the key. Test from the allowed host or add the laptop only if the owner wants that."
+    },
+    {
+      "id": "T-ACC-20",
+      "category": "account access",
+      "title": "Former agency still has a user",
+      "body": "An agency that no longer works for the merchant still has a finance user. The owner thought closing the contract with the agency removed the login.",
+      "resolution": "The owner should disable that user. We do not delete it because an email from the agency asked us to. Confirm with the owner first."
+    },
+    {
+      "id": "T-SET-37",
+      "category": "payouts",
+      "title": "Public holiday on the scheme side, not the merchant side",
+      "body": "Our scheme holiday calendar is closed today. The merchant's country is working. The payout file will go out on our next scheme day. This is the opposite of a merchant-country holiday.",
+      "resolution": "Name our scheme holiday. Do not tell them their own bank is closed."
+    },
+    {
+      "id": "T-SET-38",
+      "category": "payouts",
+      "title": "Payout delayed by a missing invoice on a marketplace",
+      "body": "A marketplace holds the seller payout until the seller uploads an invoice for the period. The sales are settled. The hold is the marketplace rule, not a bank delay.",
+      "resolution": "Tell the seller to upload the invoice to the marketplace. We will not bypass that hold."
+    },
+    {
+      "id": "T-REF-23",
+      "category": "refunds",
+      "title": "Goodwill refund larger than the original sale",
+      "body": "The merchant wants to refund the sale plus an apology amount. The gateway cannot refund more than the capture. The extra amount has no payment to hang on.",
+      "resolution": "Refund the capture in full and send the apology as a separate payout if finance approves it. Do not force the gateway above the capture."
+    },
+    {
+      "id": "T-REF-24",
+      "category": "refunds",
+      "title": "Refund was applied to the wrong order in a multi-order checkout",
+      "body": "One checkout created two orders. The operator refunded order A, but the customer returned order B. Order A is now credited and the returned goods are still charged.",
+      "resolution": "Refund order B and, if order A should stand, recover the mistaken credit with the merchant's agreement. Do not refund B on top without looking at A."
+    },
+    {
+      "id": "T-FEE-21",
+      "category": "fees",
+      "title": "Annual fee billed monthly by mistake",
+      "body": "The contract has an annual fee. The billing job charged one twelfth every month and also the annual amount in January. The merchant paid both.",
+      "resolution": "Credit the monthly charges that duplicate the annual fee. Leave the annual fee. Stop the monthly job for that price id."
+    },
+    {
+      "id": "T-FEE-22",
+      "category": "fees",
+      "title": "Fee discount code applied to the wrong shop",
+      "body": "A campaign rate was applied to every shop in the company. Only the new shop was supposed to have it. The older shop underpaid fees.",
+      "resolution": "Correct the older shop's rate going forward and recover the difference only if the contract allows a back charge. Do not cancel the new shop's discount."
+    },
+    {
+      "id": "T-ONB-21",
+      "category": "onboarding",
+      "title": "Merchant wants personal payments through the company shop",
+      "body": "The owner wants to collect rent from a tenant through the shop. The contract is for the goods on the website. Personal collections are not that business.",
+      "resolution": "Refuse the personal use. Do not add the tenant as a product. The shop can keep selling the listed goods."
+    },
+    {
+      "id": "T-ONB-22",
+      "category": "onboarding",
+      "title": "Legal opinion missing for a regulated product",
+      "body": "The catalog includes a regulated financial product. We need a legal opinion before review continues. The company documents are otherwise clean.",
+      "resolution": "Ask for the opinion. Do not approve a subset of the catalog while that product is still on the site."
+    },
+    {
+      "id": "T-KYC-21",
+      "category": "verification",
+      "title": "Watchlist hit on a former address",
+      "body": "The person is clear. A former address matches a listed address. The current address does not. The check stopped on the old address.",
+      "resolution": "Ask compliance to clear the former address. Do not ask the customer for a new passport."
+    },
+    {
+      "id": "T-KYC-22",
+      "category": "verification",
+      "title": "Transliteration of the name differs from the form",
+      "body": "The passport uses a transliteration and the form uses another common spelling. A human can see it is the same name. The automated match failed.",
+      "resolution": "Record both spellings and pass the check. Do not request a new document."
+    },
+    {
+      "id": "T-PAY-21",
+      "category": "payments",
+      "title": "Shopper was charged by the delivery company, not by the shop",
+      "body": "The card statement has a charge from the carrier for import duty. The shop payment is a different, correct amount. The shopper added them together and wants a refund of both.",
+      "resolution": "Explain the carrier charge. Refund only if the shop's own capture is wrong. Do not refund the duty we never took."
+    },
+    {
+      "id": "T-PAY-22",
+      "category": "payments",
+      "title": "Authorization was incremental for a hotel and looks like a second stay",
+      "body": "A hotel raised the authorization when the guest extended a night. The statement shows two pending amounts. There is one stay and one final capture.",
+      "resolution": "Explain the incremental authorization and the single capture. Do not refund the extension the guest accepted."
+    },
+    {
+      "id": "T-ACC-21",
+      "category": "account access",
+      "title": "Notification email marked the domain as spam",
+      "body": "Password resets are not arriving. The domain is on the company's spam list after a burst of test messages. The user is not locked.",
+      "resolution": "Ask them to allow the domain and send one fresh reset. Do not keep generating resets."
+    },
+    {
+      "id": "T-ACC-22",
+      "category": "account access",
+      "title": "Contractor token can refund and should not",
+      "body": "A short-term contractor was given a finance token and can still refund after the contract ended. The owner thought tokens died on the end date. The end date was never stored.",
+      "resolution": "Revoke the token now and put an expiry on the replacement if they still need one. Do not wait for the old contract date."
+    },
+    {
+      "id": "T-SET-39",
+      "category": "payouts",
+      "title": "Balance is a test-mode balance and cannot be paid",
+      "body": "The dashboard balance is from test payments. The merchant asked for a payout of that number. Test funds are not in the settlement account.",
+      "resolution": "Show that the balance is test traffic. A payout is available only for live settlements. Do not pay the test figure."
+    },
+    {
+      "id": "T-SET-40",
+      "category": "payouts",
+      "title": "Payout stopped because the tax form is expired",
+      "body": "A tax form on the account expired. Treasury will not pay out until a new form is on file. The sales and the bank account are fine.",
+      "resolution": "Send the form and release the payout after it is filed. Do not change the bank account."
+    },
+    {
+      "id": "T-REF-25",
+      "category": "refunds",
+      "title": "Buyer charged back a payment that was already refunded in store credit",
+      "body": "The shop issued store credit and did not touch the card. The buyer also filed a chargeback. The shop is about to lose the sale and keep the credit outstanding.",
+      "resolution": "Respond to the chargeback with the credit evidence, and cancel the store credit if the chargeback proceeds. Do not also refund the card."
+    },
+    {
+      "id": "T-REF-26",
+      "category": "refunds",
+      "title": "Partial refund of a captured tip only",
+      "body": "The guest disputed the tip, not the meal. The operator refunded the whole ticket. The guest was credited too much.",
+      "resolution": "The meal should be recaptured only if the guest agrees, otherwise record the over-refund. Next time refund the tip line only."
+    },
+    {
+      "id": "T-FEE-23",
+      "category": "fees",
+      "title": "Network token update fee",
+      "body": "A small fee posted when a network token refreshed the card number. The merchant did not run a payment that day and does not recognize the line.",
+      "resolution": "Explain the token update. It is not a sale and not a refund. The fee matches the token-update row on the card."
+    },
+    {
+      "id": "T-FEE-24",
+      "category": "fees",
+      "title": "Minimum fee waived in writing but still billed",
+      "body": "The merchant has an email from sales waiving the minimum for six months. The invoice still has the minimum. The waiver was never entered on the account.",
+      "resolution": "Apply the waiver for the months it covers and credit those invoices. Do not waive months outside the email."
+    },
+    {
+      "id": "T-ONB-23",
+      "category": "onboarding",
+      "title": "Shop cloned from another merchant without permission",
+      "body": "The website and the product text match another live merchant. The applicant says it is a theme. Underwriting sees a copy, not a theme.",
+      "resolution": "Ask for proof they own the catalog. Do not approve a cloned shop."
+    },
+    {
+      "id": "T-ONB-24",
+      "category": "onboarding",
+      "title": "Seasonal shop wants to stay unincorporated",
+      "body": "A person wants to sell for one market season without a company. The product and the bank account are personal. The form was filled as a company with a blank company number.",
+      "resolution": "Either onboard them as a sole trader where that is allowed, or stop. Do not invent a company number."
+    },
+    {
+      "id": "T-KYC-23",
+      "category": "verification",
+      "title": "Proof of address is a bank screenshot without the bank name",
+      "body": "The image shows an address and a balance, cropped so the bank name and the account holder are missing. It cannot be tied to the applicant.",
+      "resolution": "Ask for a full PDF statement. Do not accept a cropped screenshot."
+    },
+    {
+      "id": "T-KYC-24",
+      "category": "verification",
+      "title": "Customer is a PEP and needs a senior review",
+      "body": "The identity document passed. The person is a politically exposed person, so onboarding needs a senior review. This is not a document defect.",
+      "resolution": "Route the case to the senior queue and tell the customer the extra review is required. Do not ask for a new passport."
+    },
+    {
+      "id": "T-PAY-23",
+      "category": "payments",
+      "title": "Shopper approved a wallet mandate and forgot",
+      "body": "A wallet mandate lets the shop charge without a new authentication. The shopper sees a renewal and does not remember agreeing. The mandate id is on the original checkout.",
+      "resolution": "Show the mandate and the first checkout. Cancel the mandate if they ask, and do not refund a renewal that was already delivered unless the shop agrees."
+    },
+    {
+      "id": "T-PAY-24",
+      "category": "payments",
+      "title": "Gratuity screen added a tip after the customer left",
+      "body": "The terminal was left on the tip screen and the next person in the queue pressed a button. The cardholder disputes the tip. The meal amount matches the receipt.",
+      "resolution": "Refund the tip amount only. Retrain the cashier to finish the screen before handing the terminal over."
+    },
+    {
+      "id": "T-ACC-23",
+      "category": "account access",
+      "title": "Login works but the shop switcher is on a closed shop",
+      "body": "The user signs in and sees no payments. The shop switcher is on a closed test shop. The live shop is a different entry in the same login.",
+      "resolution": "Switch them to the live shop. Do not reset the password."
+    },
+    {
+      "id": "T-ACC-24",
+      "category": "account access",
+      "title": "Hardware key is registered to the old laptop",
+      "body": "The security key works only over the old laptop's port. The new laptop asks for the key and never sees it. The password and the second factor app are fine.",
+      "resolution": "Register a key on the new laptop or use the app factor. Do not remove all factors."
+    }
+  ]
+}

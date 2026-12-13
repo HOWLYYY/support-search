@@ -1,0 +1,87 @@
+"""Real Elasticsearch and Qdrant. The encoder is the deterministic hash stand-in."""
+
+import os
+
+import pytest
+
+pytestmark = pytest.mark.integration
+
+os.environ.setdefault("SUPPORT_ENCODER", "hash")
+os.environ.setdefault("SUPPORT_API_KEY", "test-key")
+
+
+def _stores_up() -> bool:
+    import httpx
+
+    es = os.environ.get("ELASTICSEARCH_URL", "")
+    qd = os.environ.get("QDRANT_URL", "")
+    if not es or not qd:
+        return False
+    try:
+        httpx.get(es, timeout=2)
+        httpx.get(qd + "/readyz", timeout=2)
+    except Exception:
+        return False
+    return True
+
+
+@pytest.fixture(scope="module")
+def indexed():
+    if not _stores_up():
+        pytest.skip("ELASTICSEARCH_URL and QDRANT_URL are required")
+    from support_search.index_cmd import index_all
+
+    index_all()
+    index_all()
+    yield
+
+
+def test_reindex_does_not_duplicate(indexed):
+    from support_search.stores import elasticsearch, qdrant
+
+    es = elasticsearch()
+    vectors = qdrant()
+    from support_search.corpus import load_tickets
+
+    expected = len(load_tickets())
+    assert es.count(index="tickets")["count"] == expected
+    assert vectors.count(collection_name="tickets", exact=True).count == expected
+    ids = [hit["_id"] for hit in es.search(index="tickets", size=50)["hits"]["hits"]]
+    assert len(ids) == len(set(ids))
+
+
+def test_error_code_is_a_bm25_hit_and_hybrid_survives_an_empty_lexical_branch(indexed):
+    from fastapi.testclient import TestClient
+
+    from support_search.api import app
+
+    client = TestClient(app)
+    headers = {"X-API-Key": "test-key"}
+    lexical = client.get("/search", params={"q": "DOC-4412", "mode": "lexical", "size": 5}, headers=headers)
+    assert lexical.status_code == 200
+    assert lexical.json()["results"][0]["ticket_id"] == "T-KYC-01"
+    weird = client.get(
+        "/search",
+        params={"q": "zzzz-not-a-token-in-any-ticket", "mode": "hybrid", "size": 5},
+        headers=headers,
+    )
+    assert weird.status_code == 200
+    assert weird.json()["results"]
+    assert weird.json()["results"][0]["ranks"] == {"semantic": 1}
+
+
+def test_ready_fails_when_a_point_is_removed(indexed):
+    from fastapi.testclient import TestClient
+
+    from support_search.api import app
+    from support_search.stores import point_id, qdrant
+
+    vectors = qdrant()
+    vectors.delete(collection_name="tickets", points_selector=[point_id("T-SET-01")])
+    client = TestClient(app)
+    ready = client.get("/ready")
+    assert ready.status_code == 503
+    from support_search.index_cmd import index_all
+
+    index_all()
+    assert client.get("/ready").status_code == 200

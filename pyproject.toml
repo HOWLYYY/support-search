@@ -1,0 +1,21 @@
+[project]
+name = "support-search"
+version = "0.1.0"
+description = "Synthetic support-ticket search: BM25, embeddings, and reciprocal rank fusion."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn==0.34.0",
+  "elasticsearch==8.17.2",
+  "qdrant-client==1.13.3",
+  "sentence-transformers==3.4.1",
+  "httpx==0.28.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+  "integration: real Elasticsearch and Qdrant",
+  "model: downloads sentence-transformers/all-MiniLM-L6-v2",
+]

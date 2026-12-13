@@ -1,0 +1,15 @@
+.env
+.env.*
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+*.pyc
+.hf/
+models/
+*.safetensors
+*.bin
+*.onnx
+qdrant_storage/
+esdata/
+.DS_Store

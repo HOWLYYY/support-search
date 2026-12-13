@@ -1,0 +1,213 @@
+{
+  "note": "Synthetic labels written with the corpus. Not a human-reviewed gold set. Unjudged tickets count as grade 0. Grades: 3 right cause and action, 2 practically useful, 1 adjacent topic, 0 irrelevant. Candidates were the ticket that states the cause plus the closest hard negative the author could name.",
+  "queries": [
+    {"id": "D01", "split": "dev", "intent": "holiday-settlement", "text": "The transfer says completed but my shop hasn't received anything", "judgments": [
+      {"ticket_id": "T-SET-01", "grade": 3, "why": "Settled payout is waiting on a holiday clearing window."},
+      {"ticket_id": "T-SET-03", "grade": 1, "why": "Also a payout the merchant did not expect, but the action is a negative balance on the next payout."},
+      {"ticket_id": "T-SET-19", "grade": 2, "why": "Also a holiday delay, on the merchant's bank rather than our clearing calendar."}
+    ]},
+    {"id": "D02", "split": "dev", "intent": "holiday-settlement", "text": "Payout marked settled on Friday and the balance still has not moved after a long weekend", "judgments": [
+      {"ticket_id": "T-SET-01", "grade": 3, "why": "Friday settlement held for a Monday public holiday."},
+      {"ticket_id": "T-SET-37", "grade": 2, "why": "A scheme holiday also delays a payout, with a different calendar."}
+    ]},
+    {"id": "D03", "split": "dev", "intent": "doc-4412", "text": "DOC-4412", "judgments": [
+      {"ticket_id": "T-KYC-01", "grade": 3, "why": "DOC-4412 means the machine-readable line was cropped."},
+      {"ticket_id": "T-KYC-02", "grade": 1, "why": "Another document code, DOC-4408, for an expired passport."}
+    ]},
+    {"id": "D04", "split": "dev", "intent": "doc-4412", "text": "Passport photo was cropped and the check returned a document code", "judgments": [
+      {"ticket_id": "T-KYC-01", "grade": 3, "why": "Cropped passport missing the machine-readable line."},
+      {"ticket_id": "T-KYC-04", "grade": 1, "why": "Photo problem, but it is glare on the date of birth, not a crop code."}
+    ]},
+    {"id": "D05", "split": "dev", "intent": "double-click", "text": "Customer clicked pay twice and we captured two charges for one cart", "judgments": [
+      {"ticket_id": "T-PAY-01", "grade": 3, "why": "Two captures from a double click; refund the duplicate."},
+      {"ticket_id": "T-PAY-08", "grade": 2, "why": "Also two captures, caused by an error page rather than a second click."}
+    ]},
+    {"id": "D06", "split": "dev", "intent": "double-click", "text": "Spinner made the shopper press the button again", "judgments": [
+      {"ticket_id": "T-PAY-01", "grade": 3, "why": "Second click during the spinner created a second capture."},
+      {"ticket_id": "T-PAY-13", "grade": 1, "why": "Two charges, but one is a tip, not a second checkout."}
+    ]},
+    {"id": "D07", "split": "dev", "intent": "staff-role", "text": "Refund button is missing for a staff user", "judgments": [
+      {"ticket_id": "T-ACC-02", "grade": 3, "why": "Analyst role is read only; an owner must refund."},
+      {"ticket_id": "T-ACC-10", "grade": 1, "why": "Analyst form is disabled, but for the IBAN, not the refund button."}
+    ]},
+    {"id": "D08", "split": "dev", "intent": "staff-role", "text": "Analyst can open the payment and cannot send money back", "judgments": [
+      {"ticket_id": "T-ACC-02", "grade": 3, "why": "Read-only analyst cannot refund a captured payment."},
+      {"ticket_id": "T-ACC-15", "grade": 1, "why": "A hidden control, but it is the audit export."}
+    ]},
+    {"id": "D09", "split": "dev", "intent": "test-mode", "text": "Live card numbers are declined on a new shop", "judgments": [
+      {"ticket_id": "T-ONB-02", "grade": 3, "why": "The shop is still in test mode."},
+      {"ticket_id": "T-ONB-14", "grade": 1, "why": "A live key exists too early; the symptom is also a decline, for a different reason."}
+    ]},
+    {"id": "D10", "split": "dev", "intent": "test-mode", "text": "Dashboard shows a test badge and real cards fail", "judgments": [
+      {"ticket_id": "T-ONB-02", "grade": 3, "why": "Test badge and a test key decline live cards."},
+      {"ticket_id": "T-SET-39", "grade": 1, "why": "Test traffic, but the question is a payout of a test balance."}
+    ]},
+    {"id": "D11", "split": "dev", "intent": "minimum-fee", "text": "We were charged a fee even though we processed nothing", "judgments": [
+      {"ticket_id": "T-FEE-02", "grade": 3, "why": "Contractual monthly minimum while the account stays open."},
+      {"ticket_id": "T-FEE-19", "grade": 2, "why": "A fee with no processing, billed before the shop went live."}
+    ]},
+    {"id": "D12", "split": "dev", "intent": "minimum-fee", "text": "Zero volume month still has a minimum charge", "judgments": [
+      {"ticket_id": "T-FEE-02", "grade": 3, "why": "Minimum fee is not a percent of volume."},
+      {"ticket_id": "T-FEE-15", "grade": 1, "why": "A fee appearing after a free period, which is a trial ending."}
+    ]},
+    {"id": "D13", "split": "dev", "intent": "original-card", "text": "Customer wants the refund in a different bank account", "judgments": [
+      {"ticket_id": "T-REF-01", "grade": 3, "why": "Card refunds return to the original card."},
+      {"ticket_id": "T-REF-07", "grade": 2, "why": "Also a request to be paid somewhere else, specifically cash."}
+    ]},
+    {"id": "D14", "split": "dev", "intent": "original-card", "text": "Scheme already accepted the credit back to the paying card", "judgments": [
+      {"ticket_id": "T-REF-01", "grade": 3, "why": "Acquirer accepted the refund message to the original card."},
+      {"ticket_id": "T-REF-08", "grade": 2, "why": "Refund accepted but not yet visible at the issuer."}
+    ]},
+    {"id": "D15", "split": "dev", "intent": "void-not-refund", "text": "Cannot refund a payment that is only authorized", "judgments": [
+      {"ticket_id": "T-REF-02", "grade": 3, "why": "Void the authorization; there is no capture to refund."},
+      {"ticket_id": "T-PAY-04", "grade": 2, "why": "Authorization problem, but it expired before capture."}
+    ]},
+    {"id": "D16", "split": "dev", "intent": "void-not-refund", "text": "Pending charge and the refund button is rejected", "judgments": [
+      {"ticket_id": "T-REF-02", "grade": 3, "why": "Still only authorized, so the refund is rejected."},
+      {"ticket_id": "T-REF-14", "grade": 2, "why": "Refund rejected because it exceeds a partial capture."}
+    ]},
+    {"id": "D17", "split": "dev", "intent": "owner-address", "text": "Beneficial owner form has no home address", "judgments": [
+      {"ticket_id": "T-ONB-01", "grade": 3, "why": "Residential address is blank; the company address was filled."},
+      {"ticket_id": "T-ONB-10", "grade": 1, "why": "Address evidence problem, but it is a phone bill."}
+    ]},
+    {"id": "D18", "split": "dev", "intent": "owner-address", "text": "Ownership form has a date of birth and a blank residence", "judgments": [
+      {"ticket_id": "T-ONB-01", "grade": 3, "why": "Name and date of birth are present and the home address is not."},
+      {"ticket_id": "T-KYC-05", "grade": 1, "why": "Address document is in the wrong person's name."}
+    ]},
+    {"id": "D19", "split": "dev", "intent": "commercial-interchange", "text": "Fee is higher than the consumer debit example in the contract", "judgments": [
+      {"ticket_id": "T-FEE-01", "grade": 3, "why": "Commercial rewards interchange is above the consumer example."},
+      {"ticket_id": "T-FEE-08", "grade": 2, "why": "Helps compare a rate card, but it is blended versus interchange-plus."}
+    ]},
+    {"id": "D20", "split": "dev", "intent": "commercial-interchange", "text": "Rewards card product does not match the signed example", "judgments": [
+      {"ticket_id": "T-FEE-01", "grade": 3, "why": "The example is not a cap on every card product."},
+      {"ticket_id": "T-FEE-05", "grade": 1, "why": "A higher fee because the BIN is foreign, not because it is a rewards product."}
+    ]},
+    {"id": "D21", "split": "dev", "intent": "name-mismatch", "text": "Payout stopped because the beneficiary name looks wrong", "judgments": [
+      {"ticket_id": "T-SET-02", "grade": 3, "why": "Beneficiary name differs from the verified legal name."},
+      {"ticket_id": "T-SET-12", "grade": 2, "why": "Also a name hold, for a sanctions screen rather than a mismatch with the legal name."}
+    ]},
+    {"id": "D22", "split": "dev", "intent": "name-mismatch", "text": "Friday amount never left and treasury says the account name differs", "judgments": [
+      {"ticket_id": "T-SET-02", "grade": 3, "why": "Held in the settlement account until the legal name is confirmed."},
+      {"ticket_id": "T-SET-01", "grade": 1, "why": "Friday payout that did not arrive, because of a holiday."}
+    ]},
+    {"id": "D23", "split": "dev", "intent": "password-lock", "text": "Owner locked out after many password attempts", "judgments": [
+      {"ticket_id": "T-ACC-01", "grade": 3, "why": "Temporary lock after repeated failures; staff can still sign in."},
+      {"ticket_id": "T-ACC-08", "grade": 1, "why": "The user cannot sign in, but the account is disabled, not locked."}
+    ]},
+    {"id": "D24", "split": "dev", "intent": "password-lock", "text": "Reset mail is going to the owner and the login is temporarily blocked", "judgments": [
+      {"ticket_id": "T-ACC-01", "grade": 3, "why": "Lock expires or the owner completes the reset. Do not disable two-factor."},
+      {"ticket_id": "T-ACC-03", "grade": 1, "why": "Sign-in problem, caused by a replaced phone and the second factor."}
+    ]},
+    {"id": "D25", "split": "dev", "intent": "abandoned-3ds", "text": "Shopper closed the bank challenge window", "judgments": [
+      {"ticket_id": "T-PAY-02", "grade": 3, "why": "Challenge abandoned; payment stays in requires_action and nothing was captured."},
+      {"ticket_id": "T-PAY-07", "grade": 2, "why": "Authentication is required, but the integration skipped it rather than the shopper closing it."}
+    ]},
+    {"id": "D26", "split": "dev", "intent": "abandoned-3ds", "text": "3-D Secure never came back and there is no capture", "judgments": [
+      {"ticket_id": "T-PAY-02", "grade": 3, "why": "Start a new payment; do not capture or refund the abandoned attempt."},
+      {"ticket_id": "T-PAY-04", "grade": 1, "why": "No capture, because the authorization expired."}
+    ]},
+    {"id": "D27", "split": "dev", "intent": "selfie-mismatch", "text": "Selfie and the document portrait look like different people", "judgments": [
+      {"ticket_id": "T-KYC-03", "grade": 3, "why": "Face mismatch, not a document-crop code."},
+      {"ticket_id": "T-KYC-13", "grade": 2, "why": "Portrait problem, specifically a photo of a printed photo."}
+    ]},
+    {"id": "D28", "split": "dev", "intent": "selfie-mismatch", "text": "Customer blames poor lighting for a failed face match", "judgments": [
+      {"ticket_id": "T-KYC-03", "grade": 3, "why": "Ask for a new selfie in even light."},
+      {"ticket_id": "T-KYC-09", "grade": 1, "why": "Video failed, but because the audio was muted."}
+    ]},
+    {"id": "D29", "split": "dev", "intent": "negative-balance", "text": "Refund after the payout closed and the next one is smaller", "judgments": [
+      {"ticket_id": "T-SET-03", "grade": 3, "why": "Shortfall is deducted from the next payout; the closed one is not edited."},
+      {"ticket_id": "T-SET-15", "grade": 2, "why": "Payout is smaller because refunds in the same period were subtracted."}
+    ]},
+    {"id": "D30", "split": "dev", "intent": "negative-balance", "text": "Merchant balance went negative and a later payout was reduced", "judgments": [
+      {"ticket_id": "T-SET-03", "grade": 3, "why": "Negative balance rolls into the following payout."},
+      {"ticket_id": "T-SET-07", "grade": 1, "why": "A smaller payout because of a rolling reserve, not a refund."}
+    ]},
+    {"id": "T01", "split": "test", "intent": "swift-truncation", "text": "Bank put the credit in suspense because the reference was cut off", "judgments": [
+      {"ticket_id": "T-SET-04", "grade": 3, "why": "Reference truncated at 16 characters and posted to suspense."},
+      {"ticket_id": "T-SET-34", "grade": 1, "why": "Reference problem, but the accountant reused last month's reference."}
+    ]},
+    {"id": "T02", "split": "test", "intent": "closed-account", "text": "Payout bounced back three days later from a shut account", "judgments": [
+      {"ticket_id": "T-SET-08", "grade": 3, "why": "Closed account returned the funds; collect a new bank letter."},
+      {"ticket_id": "T-SET-14", "grade": 2, "why": "Money went to a previous account that is still open."}
+    ]},
+    {"id": "T03", "split": "test", "intent": "sanctions-pause", "text": "One shop is not being paid because the beneficiary name is close to a listed name", "judgments": [
+      {"ticket_id": "T-SET-12", "grade": 3, "why": "Sanctions screen pause. Do not pay a related account."},
+      {"ticket_id": "T-SET-02", "grade": 1, "why": "Name problem, but it is a mismatch with the legal name."}
+    ]},
+    {"id": "T04", "split": "test", "intent": "rolling-reserve", "text": "New merchant payout is missing ten percent", "judgments": [
+      {"ticket_id": "T-SET-07", "grade": 3, "why": "Ten percent rolling reserve releasing after 90 days."},
+      {"ticket_id": "T-SET-27", "grade": 2, "why": "Reserve increased after fraud reports, not the standard new-merchant hold."}
+    ]},
+    {"id": "T05", "split": "test", "intent": "gift-card-split", "text": "Part of the order was a gift card and cannot go back onto the bank card", "judgments": [
+      {"ticket_id": "T-REF-09", "grade": 3, "why": "Gift-card portion returns as store credit."},
+      {"ticket_id": "T-REF-07", "grade": 1, "why": "Customer wants the money somewhere other than the card, as cash."}
+    ]},
+    {"id": "T06", "split": "test", "intent": "chargeback-after-refund", "text": "We refunded the buyer and then a chargeback arrived for the same payment", "judgments": [
+      {"ticket_id": "T-REF-12", "grade": 3, "why": "Send the refund evidence; do not refund a third time."},
+      {"ticket_id": "T-REF-25", "grade": 2, "why": "Chargeback after store credit, not after a card refund."}
+    ]},
+    {"id": "T07", "split": "test", "intent": "pci-fee", "text": "Quarterly fee because a security questionnaire expired", "judgments": [
+      {"ticket_id": "T-FEE-13", "grade": 3, "why": "PCI questionnaire expired; it is not a breach fine."},
+      {"ticket_id": "T-FEE-06", "grade": 1, "why": "A fee that is not per sale, billed when a dispute opens."}
+    ]},
+    {"id": "T08", "split": "test", "intent": "duplicate-application", "text": "Second application for a company that already has a live shop", "judgments": [
+      {"ticket_id": "T-ONB-09", "grade": 3, "why": "Same company number is a duplicate, not a new merchant."},
+      {"ticket_id": "T-ONB-15", "grade": 1, "why": "Wrong entity documents, a franchisee using the franchisor pack."}
+    ]},
+    {"id": "T09", "split": "test", "intent": "old-bank-letter", "text": "Bank letter is from last year and review will not accept it", "judgments": [
+      {"ticket_id": "T-ONB-06", "grade": 3, "why": "Need a statement from the last 90 days."},
+      {"ticket_id": "T-SET-08", "grade": 1, "why": "Bank account problem after a payout, not during onboarding."}
+    ]},
+    {"id": "T10", "split": "test", "intent": "expired-passport", "text": "DOC-4408 keeps coming back for the same passport", "judgments": [
+      {"ticket_id": "T-KYC-02", "grade": 3, "why": "DOC-4408 is an expired passport."},
+      {"ticket_id": "T-KYC-01", "grade": 1, "why": "A different code, DOC-4412, for a cropped photo."},
+      {"ticket_id": "T-KYC-15", "grade": 2, "why": "Looks expired only because the date was parsed month-first."}
+    ]},
+    {"id": "T11", "split": "test", "intent": "photocopy", "text": "Customer sent a photocopy and the security features cannot be checked", "judgments": [
+      {"ticket_id": "T-KYC-12", "grade": 3, "why": "Need a color photo of the original."},
+      {"ticket_id": "T-KYC-04", "grade": 1, "why": "Photo quality problem caused by glare."}
+    ]},
+    {"id": "T12", "split": "test", "intent": "insufficient-funds", "text": "Issuer declined for insufficient funds and the shopper thinks our risk blocked them", "judgments": [
+      {"ticket_id": "T-PAY-06", "grade": 3, "why": "Funds decline, not a fraud block."},
+      {"ticket_id": "T-PAY-12", "grade": 1, "why": "Decline caused by the merchant's own key-entry rule."}
+    ]},
+    {"id": "T13", "split": "test", "intent": "triple-installment", "text": "Three installments were charged as three full prices", "judgments": [
+      {"ticket_id": "T-PAY-18", "grade": 3, "why": "Refund two captures and leave one."},
+      {"ticket_id": "T-PAY-01", "grade": 1, "why": "Duplicate captures, from a double click rather than installments."}
+    ]},
+    {"id": "T14", "split": "test", "intent": "sso", "text": "Password form never works because the company uses single sign-on", "judgments": [
+      {"ticket_id": "T-ACC-04", "grade": 3, "why": "Send them through the identity provider. Do not set a local password."},
+      {"ticket_id": "T-ACC-01", "grade": 1, "why": "Password failures, but those are real checks that locked the account."}
+    ]},
+    {"id": "T15", "split": "test", "intent": "rolled-key", "text": "Checkout plugin still has the old secret after we rolled the key", "judgments": [
+      {"ticket_id": "T-ACC-09", "grade": 3, "why": "Paste the new key. Do not roll it again."},
+      {"ticket_id": "T-ACC-19", "grade": 1, "why": "API authentication failure caused by an IP allow list."}
+    ]},
+    {"id": "T16", "split": "test", "intent": "test-balance", "text": "They want a payout of the number shown on the test dashboard", "judgments": [
+      {"ticket_id": "T-SET-39", "grade": 3, "why": "Test funds are not in the settlement account."},
+      {"ticket_id": "T-ONB-02", "grade": 1, "why": "Test mode, but the complaint is live cards being declined."}
+    ]},
+    {"id": "T17", "split": "test", "intent": "tax-form", "text": "Payouts stopped until a new tax form is filed", "judgments": [
+      {"ticket_id": "T-SET-40", "grade": 3, "why": "Expired tax form. The bank account is fine."},
+      {"ticket_id": "T-SET-11", "grade": 1, "why": "Tax reduces a payout as withholding, it does not stop all payouts."}
+    ]},
+    {"id": "T18", "split": "test", "intent": "pep-review", "text": "Identity document passed and the person still needs a senior review", "judgments": [
+      {"ticket_id": "T-KYC-24", "grade": 3, "why": "Politically exposed person. Not a document defect."},
+      {"ticket_id": "T-KYC-21", "grade": 2, "why": "Extra review because of a watchlist hit on an old address."}
+    ]},
+    {"id": "T19", "split": "test", "intent": "shop-switcher", "text": "Login works but the payments list is empty", "judgments": [
+      {"ticket_id": "T-ACC-23", "grade": 3, "why": "Shop switcher is on a closed test shop."},
+      {"ticket_id": "T-ACC-18", "grade": 2, "why": "The shop itself is closed, so new charges stop, but history remains."}
+    ]},
+    {"id": "T20", "split": "test", "intent": "iban-checksum", "text": "Payout was not transmitted because the IBAN checksum failed", "judgments": [
+      {"ticket_id": "T-SET-09", "grade": 3, "why": "Nothing left the settlement account. Do not override the checksum."},
+      {"ticket_id": "T-SET-13", "grade": 2, "why": "File rejected before transmission, because the BIC was empty."}
+    ]}
+  ],
+  "negatives": [
+    {"id": "N01", "text": "What is the weather in Passau tomorrow"},
+    {"id": "N02", "text": "Recipe for sourdough bread with a long ferment"},
+    {"id": "N03", "text": "Train times from here to Munich this evening"},
+    {"id": "N04", "text": "How do I replace a bicycle inner tube"}
+  ]
+}
