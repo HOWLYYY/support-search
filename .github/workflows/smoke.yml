@@ -47,5 +47,6 @@ jobs:
           SUPPORT_API_KEY: smoke-key
           ELASTICSEARCH_URL: http://127.0.0.1:9200
           QDRANT_URL: http://127.0.0.1:6333
+          PYTHONPATH: src
           HF_HOME: ${{ runner.temp }}/hf
         run: python scripts/probe_query.py
