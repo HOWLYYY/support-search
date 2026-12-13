@@ -22,6 +22,9 @@ def test_missing_and_wrong_key_are_unauthorized(client):
     assert wrong.status_code == 401
     assert missing.json() == {"error": "unauthorized"}
     assert wrong.json() == {"error": "unauthorized"}
+    non_ascii = client.get("/search?q=payout", headers=[(b"X-API-Key", b"\xc3\xa4")])
+    assert non_ascii.status_code == 401
+    assert client.get("/search").status_code == 401
 
 
 def test_blank_long_and_invalid_parameters_are_bad_requests(client):
@@ -33,6 +36,22 @@ def test_blank_long_and_invalid_parameters_are_bad_requests(client):
     assert client.get("/search", params={"q": "payout", "size": 0}, headers=headers).status_code == 400
     assert client.get("/search", params={"q": "payout", "size": "abc"}, headers=headers).status_code == 400
     assert client.get("/search", params={"q": "payout", "size": "abc"}, headers=headers).json() == {"error": "bad_request"}
+    for size in ("2.0", "21"):
+        response = client.get("/search", params={"q": "payout", "size": size}, headers=headers)
+        assert response.status_code == 400
+        assert response.json() == {"error": "bad_request"}
+
+
+def test_dependency_failure_does_not_return_partial_hybrid(client, monkeypatch):
+    def offline():
+        raise TimeoutError
+
+    monkeypatch.setattr("support_search.api.elasticsearch", offline)
+    response = client.get("/search?q=payout", headers={"X-API-Key": API_KEY})
+    assert response.status_code == 503
+    assert response.json() == {"error": "unavailable", "reason": "dependency"}
+    assert client.get("/ready").status_code == 503
+    assert client.get("/health").status_code == 200
 
 
 def test_lexical_does_not_call_the_encoder(client, monkeypatch):

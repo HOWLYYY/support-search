@@ -10,24 +10,9 @@ os.environ.setdefault("SUPPORT_ENCODER", "hash")
 API_KEY = os.environ.setdefault("SUPPORT_API_KEY", "test-key")
 
 
-def _stores_up() -> bool:
-    import httpx
-
-    es = os.environ.get("ELASTICSEARCH_URL", "")
-    qd = os.environ.get("QDRANT_URL", "")
-    if not es or not qd:
-        return False
-    try:
-        httpx.get(es, timeout=2)
-        httpx.get(qd + "/readyz", timeout=2)
-    except Exception:
-        return False
-    return True
-
-
 @pytest.fixture(scope="module")
 def indexed():
-    if not _stores_up():
+    if not os.environ.get("ELASTICSEARCH_URL") or not os.environ.get("QDRANT_URL"):
         pytest.skip("ELASTICSEARCH_URL and QDRANT_URL are required")
     from support_search.index_cmd import index_all
 
@@ -81,7 +66,36 @@ def test_ready_fails_when_a_point_is_removed(indexed):
     client = TestClient(app)
     ready = client.get("/ready")
     assert ready.status_code == 503
+    response = client.get("/search?q=holiday&mode=semantic", headers={"X-API-Key": API_KEY})
+    assert response.status_code == 503
     from support_search.index_cmd import index_all
 
     index_all()
     assert client.get("/ready").status_code == 200
+
+
+def test_same_size_stale_indexes_are_rejected(indexed, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from support_search import corpus, encoder, eval_cmd, index_cmd
+    from support_search.api import app
+
+    rows = corpus.load_tickets()
+    rows[-1]["title"] += " (previous edition)"
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(index_cmd, "load_tickets", lambda: rows)
+            index_cmd.index_all()
+        client = TestClient(app)
+        assert client.get("/ready").status_code == 503
+        for mode in ("lexical", "semantic", "hybrid"):
+            result = client.get(f"/search?q=holiday&mode={mode}", headers={"X-API-Key": API_KEY})
+            assert result.status_code == 503
+        # A regression must fail before loading or downloading a model, including in CI.
+        monkeypatch.setattr(encoder, "_load", lambda: pytest.fail("encoded against stale indexes"))
+        monkeypatch.setenv("SUPPORT_ENCODER", "minilm")
+        with pytest.raises(SystemExit, match="index"):
+            eval_cmd.evaluate("test")
+    finally:
+        monkeypatch.setenv("SUPPORT_ENCODER", "hash")
+        index_cmd.index_all()

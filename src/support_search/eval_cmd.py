@@ -11,6 +11,7 @@ from pathlib import Path
 from support_search.corpus import CORPUS_PATH, corpus_sha256, load_tickets
 from support_search.encoder import build_encoder
 from support_search.metrics import mean, mrr_at, ndcg_at, recall_at
+from support_search.ready import lexical_ready, semantic_ready
 from support_search.search import search
 from support_search.settings import MODEL_NAME, MODEL_REVISION, params
 from support_search.stores import elasticsearch, qdrant
@@ -29,15 +30,21 @@ def judgments_of(query: dict) -> dict[str, int]:
 
 
 def evaluate(split: str) -> dict:
-    encoder = build_encoder()
-    if encoder.name != MODEL_NAME:
-        raise SystemExit("published evaluation must use the real MiniLM encoder")
     payload = json.loads(QUERIES_PATH.read_text(encoding="utf-8"))
     queries = [query for query in payload["queries"] if query["split"] == split]
     if not queries:
         raise SystemExit(f"no queries in split {split}")
     es = elasticsearch()
     vectors = qdrant()
+    # Refuse a stale index before the encoder can load or download weights.
+    ok, reason = lexical_ready(es, MODEL_REVISION)
+    if ok:
+        ok, reason = semantic_ready(vectors, MODEL_REVISION)
+    if not ok:
+        raise SystemExit(f"cannot benchmark incompatible indexes: {reason}")
+    encoder = build_encoder()
+    if encoder.name != MODEL_NAME:
+        raise SystemExit("published evaluation must use the real MiniLM encoder")
     modes = ("lexical", "semantic", "hybrid")
     per_mode = {mode: [] for mode in modes}
     rows = []

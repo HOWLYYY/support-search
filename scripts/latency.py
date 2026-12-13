@@ -3,11 +3,14 @@
 import json
 import os
 import platform
+import subprocess
 import time
 import urllib.request
+from pathlib import Path
 
 BASE = os.environ["SEARCH_BASE"]
 KEY = os.environ["SUPPORT_API_KEY"]
+ROOT = Path(__file__).resolve().parents[1]
 QUERIES = [
     "DOC-4412",
     "Payout marked settled on Friday and the balance still has not moved after a long weekend",
@@ -34,6 +37,18 @@ def percentile(values: list[float], p: float) -> float:
     return ordered[index]
 
 
+def hardware() -> dict:
+    info = {"cpu": platform.processor() or platform.machine(), "ram_bytes": None}
+    try:
+        brand = subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"], text=True, timeout=2).strip()
+        if brand:
+            info["cpu"] = brand
+        info["ram_bytes"] = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True, timeout=2).strip())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return info
+    return info
+
+
 def main() -> None:
     import urllib.parse
 
@@ -57,8 +72,13 @@ def main() -> None:
         "platform": platform.platform(),
         "machine": platform.machine(),
         "python": platform.python_version(),
+        **hardware(),
+        "corpus_tickets": len(json.loads((ROOT / "data" / "tickets.json").read_text(encoding="utf-8"))["tickets"]),
+        "cache": "cold_start_ms is the first request in the API process and is not part of the percentiles. Later samples reuse that process. This script does not delete the model cache.",
     }
-    print(json.dumps(report, indent=2))
+    text = json.dumps(report, indent=2) + "\n"
+    (ROOT / "data" / "latency.json").write_text(text, encoding="utf-8")
+    print(text, end="")
 
 
 if __name__ == "__main__":

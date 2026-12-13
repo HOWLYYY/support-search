@@ -6,13 +6,15 @@ import logging
 import os
 import secrets
 
-from fastapi import FastAPI, Header, Query, Request
+from fastapi import FastAPI, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from support_search.encoder import build_encoder
-from support_search.ready import readiness
+from support_search.ready import lexical_ready as _lexical_ready
+from support_search.ready import readiness, semantic_ready
 from support_search.search import search
 from support_search.settings import MODES, QUERY_MAX, QUERY_MIN, SIZE_MAX, SIZE_MIN
 from support_search.stores import elasticsearch, qdrant
@@ -32,6 +34,11 @@ app = FastAPI(
 )
 
 _encoder = None
+api_key = APIKeyHeader(name="X-API-Key", auto_error=False, description="Local SUPPORT_API_KEY value.")
+unavailable = {
+    "description": "Required service or compatible index unavailable.",
+    "content": {"application/json": {"example": {"error": "unavailable", "reason": "dependency"}}},
+}
 
 
 class Hit(BaseModel):
@@ -63,11 +70,13 @@ def _key_ok(header: str | None) -> bool:
     expected = os.environ.get("SUPPORT_API_KEY", "")
     if not expected or header is None:
         return False
-    return secrets.compare_digest(header, expected)
+    return secrets.compare_digest(header.encode(), expected.encode())
 
 
 @app.exception_handler(RequestValidationError)
-async def bad_validation(_request: Request, _exc: RequestValidationError):
+async def bad_validation(request: Request, _exc: RequestValidationError):
+    if not _key_ok(request.headers.get("X-API-Key")):
+        return JSONResponse(status_code=401, content={"error": "unauthorized"})
     return JSONResponse(status_code=400, content={"error": "bad_request"})
 
 
@@ -76,7 +85,7 @@ def health():
     return {"status": "up"}
 
 
-@app.get("/ready", summary="Both indexes match the loaded corpus and this process's model.")
+@app.get("/ready", summary="Both indexes match the local corpus and model revision.", responses={503: unavailable})
 def ready():
     encoder = _encoder_or_none()
     if encoder is None:
@@ -90,24 +99,50 @@ def ready():
     return {"status": "ready"}
 
 
-@app.get("/search", response_model=SearchResponse, summary="Search synthetic tickets.")
+@app.get(
+    "/search",
+    response_model=SearchResponse,
+    summary="Search synthetic tickets.",
+    responses={
+        200: {"content": {"application/json": {"example": {
+            "mode": "lexical",
+            "results": [{
+                "ticket_id": "T-KYC-01",
+                "title": "Identity document rejected with DOC-4412",
+                "snippet": "The verification service returned DOC-4412 because the passport photo is cropped "
+                           "and the machine-readable line is missing. The rest of the application is complete.",
+                "resolution": "Ask for a new photo of the entire passport page, including the machine-readable "
+                              "line. DOC-4412 does not mean the document is expired.",
+                "score": 5.622524,
+                "ranks": {"lexical": 1},
+            }],
+        }}}},
+        400: {"description": "Invalid query, mode or size.",
+              "content": {"application/json": {"example": {"error": "bad_request"}}}},
+        401: {"description": "Missing or incorrect API key.",
+              "content": {"application/json": {"example": {"error": "unauthorized"}}}},
+        "4XX": {"description": "Client error. Parameter validation returns 400."},
+        503: unavailable,
+    },
+)
 def search_tickets(
-    q: str = Query(description="Plain text. It is not Elasticsearch syntax. Trimmed length 1..300."),
-    mode: str = Query(default="hybrid", description="lexical (BM25), semantic (cosine), or hybrid (RRF)."),
-    size: int = Query(default=5, description="How many fused or branch hits to return, from 1 to 20."),
-    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+    request: Request,
+    q: str = Query(description="Plain text, trimmed length 1..300. Not Elasticsearch syntax.", examples=["DOC-4412"]),
+    mode: str = Query(default="hybrid", description="lexical (BM25), semantic (cosine), or hybrid (RRF).", examples=["lexical"]),
+    size: int = Query(default=5, ge=SIZE_MIN, le=SIZE_MAX, examples=[1], description="Maximum number of results."),
+    x_api_key: str | None = Security(api_key),
 ):
     if not _key_ok(x_api_key):
         return JSONResponse(status_code=401, content={"error": "unauthorized"})
     text = q.strip()
-    if mode not in MODES or not QUERY_MIN <= len(text) <= QUERY_MAX or not SIZE_MIN <= size <= SIZE_MAX:
+    if mode not in MODES or not QUERY_MIN <= len(text) <= QUERY_MAX or not request.query_params.get("size", "5").isdecimal():
         return JSONResponse(status_code=400, content={"error": "bad_request"})
-    encoder = _encoder_or_none()
+    encoder = None if mode == "lexical" else _encoder_or_none()
     if mode != "lexical" and encoder is None:
         return JSONResponse(status_code=503, content={"error": "unavailable", "reason": "model"})
     try:
-        es = elasticsearch()
-        vectors = qdrant()
+        es = None if mode == "semantic" else elasticsearch()
+        vectors = None if mode == "lexical" else qdrant()
         ok, reason = _mode_ready(es, vectors, encoder, mode)
         if not ok:
             return JSONResponse(status_code=503, content={"error": "unavailable", "reason": reason})
@@ -123,29 +158,5 @@ def _mode_ready(es, vectors, encoder, mode: str) -> tuple[bool, str]:
     if mode == "lexical":
         return _lexical_ready(es)
     if mode == "semantic":
-        return _semantic_ready(vectors, encoder)
+        return semantic_ready(vectors, encoder.revision)
     return readiness(es, vectors, encoder)
-
-
-def _semantic_ready(vectors, encoder) -> tuple[bool, str]:
-    try:
-        count = vectors.count(collection_name="tickets", exact=True).count
-        points, _offset = vectors.scroll(collection_name="tickets", limit=1, with_payload=True)
-    except Exception:
-        return False, "dependency"
-    if count < 1 or not points:
-        return False, "count_mismatch"
-    if points[0].payload.get("model_revision") != encoder.revision:
-        return False, "model_mismatch"
-    return True, "ready"
-
-
-def _lexical_ready(es) -> tuple[bool, str]:
-    try:
-        meta = es.get(index="support_meta", id="build")["_source"]
-        count = es.count(index="tickets")["count"]
-    except Exception:
-        return False, "dependency"
-    if count != int(meta.get("ticket_count", -1)):
-        return False, "count_mismatch"
-    return True, "ready"

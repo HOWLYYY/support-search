@@ -10,6 +10,7 @@ from support_search.search import search
 from support_search.stores import elasticsearch, qdrant
 
 QUERY = "The transfer says completed but my shop hasn't received anything"
+NEW_QUERY = "Lost authenticator following smartphone upgrade"
 CODE = "DOC-4412"
 
 
@@ -18,13 +19,17 @@ def main() -> None:
     if encoder.name != "sentence-transformers/all-MiniLM-L6-v2":
         raise SystemExit("probe must use the real MiniLM encoder")
     index_all()
-    vector = encoder.encode([QUERY])[0]
+    vector = encoder.encode([NEW_QUERY])[0]
     norm = sum(value * value for value in vector) ** 0.5
     print(f"vector_dim={len(vector)} norm={norm:.4f} revision={encoder.revision}")
     if len(vector) != 384 or abs(norm - 1.0) > 1e-3:
         raise SystemExit("query vector was not a normalized 384-d embedding")
     es = elasticsearch()
     vectors = qdrant()
+    paraphrase = search(es, vectors, encoder, NEW_QUERY, "hybrid", 5)
+    print("new query", NEW_QUERY, [(row["ticket_id"], row["ranks"]) for row in paraphrase])
+    if not any(row["ticket_id"] == "T-ACC-03" and set(row["ranks"]) == {"semantic"} for row in paraphrase):
+        raise SystemExit("missing semantic-only result for the replacement phone")
     lexical = search(es, vectors, encoder, CODE, "lexical", 3)
     semantic = search(es, vectors, encoder, QUERY, "semantic", 3)
     hybrid = search(es, vectors, encoder, QUERY, "hybrid", 3)

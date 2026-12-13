@@ -38,7 +38,7 @@ Lexical does not call the encoder. An empty lexical list does not block the sema
 
 Hybrid against lexical on nDCG@10: 9 wins, 8 ties, 3 losses. Passing CI does not depend on hybrid winning.
 
-After warmup on an Apple M2, 16 GB, one process, model already in memory: p50 25.9 ms, p95 39.4 ms over 200 semantic and hybrid HTTP requests. The first request in that process took 4.4 s. Corpus size 186. Details are in `data/latency.json` and `data/benchmark.json`, which the demo page uses.
+On this Apple M2 with 16 GiB, one local API process (Python 3.13.18), after 30 warmup requests: p50 27.9 ms, p95 33.4 ms across 200 semantic and hybrid requests at concurrency 1. The first request took 3556.8 ms and is not in those percentiles. Model files were already on disk. Corpus size 186. Details are in `data/latency.json` and `data/benchmark.json`, which the demo page uses.
 
 ## Run
 
@@ -60,7 +60,7 @@ Reindex the same corpus without duplicating ids:
 docker compose run --rm indexer
 ```
 
-The indexer uses the Elasticsearch admin password and the Qdrant write key. The API process receives only the reader password, the Qdrant read-only key, and `SUPPORT_API_KEY`. If indexing stops halfway, the checksum document is missing and `/ready` stays 503. `/health` only means the process is up. `/search` returns 503 when the dependency it needs is down, and it does not label a single branch as hybrid.
+The indexer uses the Elasticsearch admin password and the Qdrant write key. The API process receives only the reader password, the Qdrant read-only key, and `SUPPORT_API_KEY`. If indexing stops halfway, the checksum document is missing and `/ready` stays 503. `/ready` also stays 503 when the indexed checksum or model revision does not match this checkout, even if both stores still hold the same number of tickets. Lexical search does not wait for Qdrant, and semantic search does not wait for Elasticsearch. Hybrid waits for both and will not return one branch as if it were the fusion. `/health` only means the process is up.
 
 `q` is trimmed to 1..300 characters. `size` is an integer from 1 to 20. `mode` is `lexical`, `semantic`, or `hybrid`. A missing or wrong key is 401. A bad parameter is 400 `{"error":"bad_request"}`. A valid query with no lexical hit can still return semantic neighbors. OpenAPI is at `http://127.0.0.1:8082/docs`.
 
@@ -74,7 +74,7 @@ Fast tests and the Elasticsearch/Qdrant integration tests use a deterministic ha
 pytest -q
 ```
 
-The manual workflow `smoke` and `python scripts/probe_query.py` load the real MiniLM revision. Published metrics above come from that model, not from the hash encoder.
+The manual workflow `smoke` and `python scripts/probe_query.py` load the real MiniLM revision. Published metrics above come from that model, not from the hash encoder. `python scripts/export_demo.py` rewrites `docs/results.json` from `data/benchmark.json`, `data/latency.json`, and `data/queries.json`. It checks those hashes and does not run a search.
 
 ## Why search the whole collection
 

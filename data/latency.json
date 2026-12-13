@@ -1,5 +1,5 @@
 {
-  "cold_start_ms": 4445.6,
+  "cold_start_ms": 3556.8,
   "warmup_requests": 30,
   "measured_requests": 200,
   "concurrency": 1,
@@ -7,13 +7,13 @@
     "semantic",
     "hybrid"
   ],
-  "p50_ms": 25.9,
-  "p95_ms": 39.4,
+  "p50_ms": 27.9,
+  "p95_ms": 33.4,
   "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
   "machine": "arm64",
   "python": "3.13.18",
   "cpu": "Apple M2",
   "ram_bytes": 17179869184,
   "corpus_tickets": 186,
-  "cache": "model already downloaded; process warm after the first request"
+  "cache": "cold_start_ms is the first request in the API process and is not part of the percentiles. Later samples reuse that process. This script does not delete the model cache."
 }

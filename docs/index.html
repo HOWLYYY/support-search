@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Support search — saved comparison</title>
+  <meta name="description" content="Compare saved BM25, MiniLM and hybrid rankings for synthetic support tickets, with relevance grades and examples of missed results.">
   <style>
     :root { color-scheme: light; font-family: Georgia, "Iowan Old Style", serif; }
     body { margin: 0; background: #f6f4ef; color: #1c1a17; }
@@ -13,7 +14,8 @@
     a { color: #0b3d91; }
     .banner { background: #fff; border: 1px solid #ddd6c8; padding: 0.8rem 1rem; border-radius: 8px; }
     nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
-    nav a { background: #fff; border: 1px solid #ddd6c8; border-radius: 999px; padding: 0.35rem 0.7rem; text-decoration: none; }
+    nav a { background: #fff; border: 1px solid #ddd6c8; border-radius: 999px; padding: 0.65rem 0.85rem; text-decoration: none; }
+    a:focus-visible { outline: 2px solid #0b3d91; outline-offset: 2px; }
     nav a[aria-current="true"] { background: #1c1a17; color: #fff; }
     .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
     article { background: #fff; border: 1px solid #ddd6c8; border-radius: 8px; padding: 0.8rem; }
@@ -21,21 +23,27 @@
     ol { margin: 0; padding-left: 1.2rem; }
     li { margin: 0.7rem 0; }
     .meta { color: #5c564c; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; }
-    table { border-collapse: collapse; width: 100%; background: #fff; }
+    table { border-collapse: collapse; width: 100%; background: #fff; font-variant-numeric: tabular-nums; }
     th, td { border: 1px solid #ddd6c8; padding: 0.4rem 0.5rem; text-align: left; }
     @media (max-width: 800px) {
       .cols { grid-template-columns: 1fr; }
       h1 { font-size: 1.45rem; }
+    }
+    @media (max-width: 440px) {
+      main { padding: 0.75rem; }
+      table { font-size: 0.875rem; }
+      th, td { padding: 0.4rem 0.2rem; overflow-wrap: anywhere; }
     }
   </style>
 </head>
 <body>
 <main>
   <h1>Saved comparison of three search modes</h1>
-  <p class="banner">These are stored results from one local run, not a live search. The tickets and the labels are synthetic. A person has not reviewed the labels. Arbitrary text is available only on a local API.</p>
-  <p id="metrics"></p>
-  <nav id="nav"></nav>
+  <p class="banner">This independent experiment shows stored results, not a live search. Tickets and labels are synthetic and the labels have not been reviewed by a person. Use the local API for your own queries.</p>
+  <div id="metrics"></div>
+  <nav id="nav" aria-label="Saved queries"></nav>
   <p id="note"></p>
+  <div id="grades" class="meta"></div>
   <div class="cols" id="cols"></div>
 </main>
 <script>
@@ -52,29 +60,37 @@ fetch("results.json").then(r => r.json()).then(data => {
        <tr><td>Semantic cosine</td><td>${fmt(test.semantic["ndcg@10"])}</td><td>${fmt(test.semantic["recall@5"])}</td><td>${fmt(test.semantic["mrr@10"])}</td></tr>
        <tr><td>Hybrid RRF</td><td>${fmt(test.hybrid["ndcg@10"])}</td><td>${fmt(test.hybrid["recall@5"])}</td><td>${fmt(test.hybrid["mrr@10"])}</td></tr>
      </tbody></table>
-     <p class="meta">Hybrid versus lexical on nDCG@10: ${vs.wins} wins, ${vs.ties} ties, ${vs.losses} losses. Scores are not comparable across modes. BM25 is a ranking score, cosine is similarity, RRF is a sum of 1/(30+rank).</p>`;
+     <p class="meta">Hybrid versus lexical on nDCG@10: ${vs.wins} wins, ${vs.ties} ties, ${vs.losses} losses. Scores are not comparable across modes. BM25 is a ranking score, cosine is similarity, RRF is a sum of 1/(${data.params.rrf_k}+rank).</p>`;
   const nav = document.getElementById("nav");
-  const selected = params.get("id") || data.queries[0].id;
-  data.queries.forEach(query => {
+  const query = data.queries.find(item => item.id === params.get("id")) || data.queries[0];
+  data.queries.forEach(example => {
     const link = document.createElement("a");
-    link.href = "?id=" + query.id;
-    link.textContent = query.id;
-    if (query.id === selected) link.setAttribute("aria-current", "true");
+    link.href = "?id=" + example.id;
+    link.textContent = example.id;
+    if (example.id === query.id) link.setAttribute("aria-current", "true");
     nav.appendChild(link);
   });
-  const query = data.queries.find(item => item.id === selected) || data.queries[0];
   document.getElementById("note").innerHTML = `<strong>${query.text}</strong><br><span class="meta">${query.split} split. ${query.note}</span>`;
+  const grades = document.getElementById("grades");
+  grades.textContent = "Relevance: 3 = matching cause and fix, 2 = useful, 1 = related. Unjudged tickets score zero. Showing up to five hits per mode.";
+  query.judgments.forEach(judgment => {
+    const line = document.createElement("p");
+    line.textContent = `${judgment.ticket_id} · grade ${judgment.grade} — ${judgment.why}`;
+    grades.appendChild(line);
+  });
   const cols = document.getElementById("cols");
   ["lexical", "semantic", "hybrid"].forEach(mode => {
     const article = document.createElement("article");
     const title = document.createElement("h2");
-    title.textContent = mode + " · nDCG " + fmt(query.ndcg[mode]);
+    title.textContent = mode + " · nDCG@10 " + fmt(query.ndcg[mode]);
     article.appendChild(title);
     const list = document.createElement("ol");
     query.modes[mode].forEach(hit => {
       const item = document.createElement("li");
       const ranks = Object.entries(hit.ranks).map(([name, rank]) => name + " #" + rank).join(", ");
-      item.innerHTML = `<strong>${hit.ticket_id}</strong> ${hit.title}<br><span class="meta">score ${hit.score} · ${ranks}</span><br>${hit.snippet}`;
+      const label = query.judgments.find(j => j.ticket_id === hit.ticket_id);
+      const grade = label ? `grade ${label.grade}` : "unjudged";
+      item.innerHTML = `<strong>${hit.ticket_id}</strong> ${hit.title}<br><span class="meta">${grade} · score ${hit.score} · ${ranks}</span><br>${hit.snippet}`;
       list.appendChild(item);
     });
     article.appendChild(list);
