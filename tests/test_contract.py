@@ -96,7 +96,33 @@ def test_hash_encoder_is_normalized_and_stable():
 
 
 def test_health_does_not_require_a_key(client):
-    assert client.get("/health").json() == {"status": "up"}
+    assert client.get("/health").json()["status"] == "up"
+
+
+def test_health_reports_this_process_and_does_not_load_the_encoder(client, monkeypatch):
+    import platform
+
+    import support_search.api as api
+
+    monkeypatch.setattr(api, "_encoder", None)
+
+    def fail_load():
+        raise AssertionError("health tried to build the encoder")
+
+    monkeypatch.setattr(api, "build_encoder", fail_load)
+    body = client.get("/health").json()
+    assert body["status"] == "up"
+    assert body["encoder_loaded"] is False
+    assert body["python"] == platform.python_version()
+    assert body["platform"] == platform.platform()
+    assert body["machine"] == platform.machine()
+    assert isinstance(body["cpu"], str) and body["cpu"]
+    assert body["ram_bytes"] is None or isinstance(body["ram_bytes"], int)
+
+    monkeypatch.setattr(api, "_encoder", HashEncoder())
+    loaded = client.get("/health").json()
+    assert loaded["encoder_loaded"] is True
+    assert loaded["python"] == body["python"]
 
 
 def test_ready_is_down_when_minilm_weights_are_missing(client, monkeypatch):
@@ -106,6 +132,7 @@ def test_ready_is_down_when_minilm_weights_are_missing(client, monkeypatch):
 
     monkeypatch.setenv("SUPPORT_ENCODER", "minilm")
     monkeypatch.setattr(api, "_encoder", None)
+    monkeypatch.setattr(api, "_encoder_retry_not_before", 0.0)
     monkeypatch.setattr(encoder, "_model", None)
 
     calls = {"n": 0}
@@ -135,6 +162,7 @@ def test_ready_is_down_when_minilm_weights_are_missing(client, monkeypatch):
     headers = {"X-API-Key": API_KEY}
     for mode in ("semantic", "hybrid"):
         monkeypatch.setattr(api, "_encoder", None)
+        monkeypatch.setattr(api, "_encoder_retry_not_before", 0.0)
         response = client.get(
             "/search",
             params={"q": "payout delayed", "mode": mode, "size": 5},
@@ -154,6 +182,7 @@ def test_ready_is_down_when_minilm_weights_are_missing(client, monkeypatch):
 
     monkeypatch.setattr(api, "search", real_search)
     monkeypatch.setattr("support_search.search.lexical_hits", hits)
+    assert calls["n"] == 3
     before = calls["n"]
     lexical = client.get(
         "/search",
@@ -163,3 +192,96 @@ def test_ready_is_down_when_minilm_weights_are_missing(client, monkeypatch):
     assert lexical.status_code == 200
     assert lexical.json()["results"][0]["ticket_id"] == "T-KYC-01"
     assert calls["n"] == before
+
+
+def test_encoder_load_recovers_after_the_retry_interval_without_a_restart(client, monkeypatch):
+    """A transient load failure must not stick. The clock is injected, so this test does not sleep."""
+    import support_search.api as api
+
+    clock = {"now": 1_000.0}
+    builds = {"n": 0}
+    encoders = []
+
+    class Flaky:
+        revision = "hash-v1"
+
+        def ensure_available(self):
+            if builds["n"] == 1:
+                raise TimeoutError("temporary")
+
+        def encode(self, _texts):
+            return [[0.0] * 384]
+
+    def factory():
+        builds["n"] += 1
+        encoder = Flaky()
+        encoders.append(encoder)
+        return encoder
+
+    hit = {
+        "ticket_id": "T-SET-04",
+        "title": "Merchant settlement delayed by bank holiday",
+        "snippet": "The Friday payout file was accepted and the bank holiday delayed settlement.",
+        "resolution": "Wait for the next clearing window.",
+        "score": 0.031,
+        "ranks": {"semantic": 1},
+    }
+    seen = []
+
+    def fake_search(_es, _vectors, encoder, _text, mode, _size):
+        seen.append((mode, encoder))
+        return [hit]
+
+    monkeypatch.setattr(api, "_monotonic", lambda: clock["now"])
+    monkeypatch.setattr(api, "_encoder", None)
+    monkeypatch.setattr(api, "_encoder_retry_not_before", 0.0)
+    monkeypatch.setattr(api, "build_encoder", factory)
+    monkeypatch.setattr(api, "readiness", lambda *_args, **_kwargs: (True, "ready"))
+    monkeypatch.setattr(api, "semantic_ready", lambda *_args, **_kwargs: (True, "ready"))
+    monkeypatch.setattr(api, "_lexical_ready", lambda *_args, **_kwargs: (True, "ready"))
+    monkeypatch.setattr(api, "elasticsearch", lambda: object())
+    monkeypatch.setattr(api, "qdrant", lambda: object())
+    monkeypatch.setattr(api, "search", fake_search)
+
+    headers = {"X-API-Key": API_KEY}
+    failed = client.get("/ready")
+    assert failed.status_code == 503
+    assert failed.json() == {"error": "unavailable", "reason": "model"}
+    assert builds["n"] == 1
+
+    held = client.get("/ready")
+    assert held.status_code == 503
+    assert held.json()["reason"] == "model"
+    assert builds["n"] == 1
+
+    clock["now"] = 1_000.0 + api.ENCODER_RETRY_SECONDS - 0.001
+    still_held = client.get("/search", params={"q": "payout delayed", "mode": "semantic", "size": 1}, headers=headers)
+    assert still_held.status_code == 503
+    assert still_held.json()["reason"] == "model"
+    assert builds["n"] == 1
+
+    lexical = client.get("/search", params={"q": "DOC-4412", "mode": "lexical", "size": 1}, headers=headers)
+    assert lexical.status_code == 200
+    assert builds["n"] == 1
+
+    clock["now"] = 1_000.0 + api.ENCODER_RETRY_SECONDS
+    recovered = client.get("/ready")
+    assert recovered.status_code == 200
+    assert recovered.json() == {"status": "ready"}
+    assert builds["n"] == 2
+
+    again = client.get("/ready")
+    assert again.status_code == 200
+    assert builds["n"] == 2
+
+    for mode in ("semantic", "hybrid"):
+        response = client.get(
+            "/search",
+            params={"q": "payout delayed", "mode": mode, "size": 1},
+            headers=headers,
+        )
+        assert response.status_code == 200
+        assert response.json()["results"][0]["ticket_id"] == "T-SET-04"
+    assert [mode for mode, _encoder in seen if mode != "lexical"] == ["semantic", "hybrid"]
+    assert seen[-1][1] is encoders[1]
+    assert encoders[0] is not encoders[1]

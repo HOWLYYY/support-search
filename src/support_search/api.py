@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import logging
 import os
+import platform
 import secrets
+import subprocess
+import threading
+import time
+from pathlib import Path
 
 from fastapi import FastAPI, Query, Request, Security
 from fastapi.exceptions import RequestValidationError
@@ -33,7 +38,12 @@ app = FastAPI(
     ),
 )
 
+# A failed load is not permanent. The next attempt waits out this interval so a
+# downed model host is not contacted on every request. Tests replace _monotonic.
+ENCODER_RETRY_SECONDS = 30.0
 _encoder = None
+_encoder_retry_not_before = 0.0
+_encoder_lock = threading.Lock()
 api_key = APIKeyHeader(name="X-API-Key", auto_error=False, description="Local SUPPORT_API_KEY value.")
 unavailable = {
     "description": "Required service or compatible index unavailable.",
@@ -55,18 +65,30 @@ class SearchResponse(BaseModel):
     results: list[Hit]
 
 
+def _monotonic() -> float:
+    return time.monotonic()
+
+
 def _encoder_or_none():
-    global _encoder
-    if _encoder is None:
+    global _encoder, _encoder_retry_not_before
+    with _encoder_lock:
+        if _encoder is not None:
+            return _encoder
+        now = _monotonic()
+        if now < _encoder_retry_not_before:
+            return None
         try:
             candidate = build_encoder()
             # MiniLMEncoder() succeeds with no cache. Weights are opened only here.
             candidate.ensure_available()
-            _encoder = candidate
         except Exception:
             log.warning("encoder unavailable")
-            _encoder = False
-    return _encoder if _encoder is not False else None
+            _encoder = None
+            _encoder_retry_not_before = now + ENCODER_RETRY_SECONDS
+            return None
+        _encoder = candidate
+        _encoder_retry_not_before = 0.0
+        return _encoder
 
 
 def _key_ok(header: str | None) -> bool:
@@ -83,9 +105,60 @@ async def bad_validation(request: Request, _exc: RequestValidationError):
     return JSONResponse(status_code=400, content={"error": "bad_request"})
 
 
-@app.get("/health", summary="Process is up. It does not mean search is ready.")
+def _machine_facts() -> dict:
+    """CPU and RAM of this process. sysctl is the macOS API; /proc is the Linux one."""
+    cpu = platform.processor() or platform.machine()
+    ram_bytes = None
+    try:
+        brand = subprocess.check_output(
+            ["sysctl", "-n", "machdep.cpu.brand_string"], text=True, timeout=2
+        ).strip()
+        if brand:
+            cpu = brand
+        ram_bytes = int(subprocess.check_output(["sysctl", "-n", "hw.memsize"], text=True, timeout=2).strip())
+    except (OSError, subprocess.SubprocessError, ValueError):
+        cpu, ram_bytes = _linux_machine_facts(cpu, ram_bytes)
+    return {"cpu": cpu, "ram_bytes": ram_bytes}
+
+
+def _linux_machine_facts(cpu: str, ram_bytes: int | None) -> tuple[str, int | None]:
+    try:
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemTotal:"):
+                ram_bytes = int(line.split()[1]) * 1024
+                break
+    except (OSError, IndexError, ValueError):
+        pass
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.lower().startswith("model name"):
+                brand = line.split(":", 1)[1].strip()
+                if brand:
+                    cpu = brand
+                break
+    except (OSError, IndexError):
+        pass
+    return cpu, ram_bytes
+
+
+def process_runtime() -> dict:
+    """Facts about this API process. This does not load the encoder."""
+    return {
+        "status": "up",
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "machine": platform.machine(),
+        **_machine_facts(),
+        "encoder_loaded": _encoder is not None,
+    }
+
+
+@app.get(
+    "/health",
+    summary="Process is up. Reports this process runtime. It does not load the model or mean search is ready.",
+)
 def health():
-    return {"status": "up"}
+    return process_runtime()
 
 
 @app.get(

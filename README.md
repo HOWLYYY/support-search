@@ -40,7 +40,7 @@ Hybrid against lexical on nDCG@10: 9 wins, 8 ties, 3 losses. Passing CI does not
 
 T20 keeps grade 2 on T-SET-13. That ticket is a payout file rejected before transmission because the BIC was empty. The query is an IBAN checksum failure. Nothing left the account in either case, and the operator still corrects one bank identifier and sends a single file, but the merchant is not asked to re-enter the IBAN, so it is not grade 3. The grade was not lowered to 1. Lexical does not rank T-SET-13 in its top 10, so a grade of 2 penalizes that miss; hybrid ranks the ticket 5th. Recomputing this saved test ranking with that one grade set to 1 gives nDCG@10 lexical 0.9172, semantic 0.8965, and hybrid 0.9156. Lexical Recall@5 moves from 0.875 to 0.900. The win count stays 9, 8, and 3.
 
-On this Apple M2 with 16 GiB, one local API process (Python 3.13.18), after 30 warmup requests: p50 27.9 ms, p95 33.4 ms across 200 semantic and hybrid requests at concurrency 1. The first request took 3556.8 ms and is not in those percentiles. Model files were already on disk. Corpus size 186. Details are in `data/latency.json` and `data/benchmark.json`, which the demo page uses.
+On this Apple M2 with 16 GiB, the measurement script and the API were the same local process (Python 3.13.18). `/health` reported the encoder was not loaded, so `cold_start_ms` and `first_request_ms` are the same hybrid request: 5871.3 ms. That request is not in the percentiles. After 30 warmup requests: p50 37.4 ms, p95 57.5 ms across 200 semantic and hybrid requests at concurrency 1. Model files were already on disk. Corpus size 186. `client` and `server` in `data/latency.json` match for this local process. Details are in `data/latency.json` and `data/benchmark.json`, which the demo page uses.
 
 ## Run
 
@@ -105,17 +105,36 @@ PYTHONPATH=src python scripts/check_typos.py
 
 `check_typos.py` runs Y01 (`DOC-4421`), Y02 (misspelled T20 wording), and Y03 (misspelled passport wording). There is no spelling correction. The graded 50 queries contain no deliberate typos, so the table above does not measure typo robustness. On the MiniLM index from this checkout, Y01 had an empty lexical list because that token is not in the corpus. Semantic and hybrid still returned five tickets and both ranked the DOC-4412 ticket first. Y02 ranked the checksum ticket first in all three modes. Y03 did not: lexical's first hit was the expired-passport ticket, and semantic and hybrid started with the selfie mismatch, with the cropped-passport ticket second.
 
-Latency uses a running API. The script does not import the package. It records the first request separately, then 30 warmup requests and 200 measured semantic and hybrid requests at concurrency 1, and writes `data/latency.json`.
+Latency uses a running API. The script does not import the package. It reads `/health` before any search. `/health` does not load MiniLM. The response reports the API process's platform, Python, CPU, and RAM, and whether that process has loaded the encoder. `/ready` does load MiniLM. A hybrid search after `/ready` is not a cold start.
+
+`first_request_ms` is always the script's first hybrid search. `cold_start_ms` is that same search only when `/health` reported `encoder_loaded: false`. If the encoder is already loaded, `cold_start_ms` is null. Percentiles exclude that first search. The script then sends 30 warmup requests and 200 measured semantic and hybrid requests at concurrency 1, and writes `data/latency.json`.
+
+`client` is the process running `scripts/latency.py`. `server` is copied from `/health`. On a local API those blocks match. When the API is the Compose container, `server` is Linux and Python 3.11.11 even if the script is running on macOS with another Python.
+
+Reproduce the cold-start number by starting a fresh API process and not calling `/ready` first. The indexes must already match this checkout. Weights may already be on disk; the cold start is still the first load inside that process.
 
 ```bash
-export SEARCH_BASE="http://127.0.0.1:8082"
+export ELASTICSEARCH_URL="http://127.0.0.1:9200"
+export QDRANT_URL="http://127.0.0.1:6333"
+export SUPPORT_ENCODER="minilm"
+export HF_HOME="$PWD/.hf"
+export SENTENCE_TRANSFORMERS_HOME="$PWD/.hf"
 export SUPPORT_API_KEY="the key the API process was given"
+export SEARCH_BASE="http://127.0.0.1:8082"
+PYTHONPATH=src python -m uvicorn support_search.api:app --host 127.0.0.1 --port 8082 --no-access-log
+```
+
+In another shell, with the same `SEARCH_BASE` and `SUPPORT_API_KEY`:
+
+```bash
 python scripts/latency.py
 ```
 
+Against Compose, point `SEARCH_BASE` at the published port and use the Compose `SUPPORT_API_KEY`. Skip the `/ready` wait below when you want `cold_start_ms`. If `/ready` already returned 200, run the script anyway: it leaves `cold_start_ms` null and still records `server` from the container, not from the client.
+
 ### Compose
 
-`docker compose up --build` stays in the foreground, so a `curl` typed after it in the same shell does not run until Compose is stopped. Start detached, then wait until `/ready` returns 200. The first start can take several minutes while the model downloads into the `hf` volume.
+`docker compose up --build` stays in the foreground, so a `curl` typed after it in the same shell does not run until Compose is stopped. Start detached, then wait until `/ready` returns 200 before the sample query below. That wait loads MiniLM. It is the right check for the sample query and the wrong step before a cold-start measurement. The latency section above says how to leave the encoder unloaded, and how the script records the API runtime separately from the machine running the script. The first start can take several minutes while the model downloads into the `hf` volume.
 
 ```bash
 export ELASTIC_PASSWORD="$(openssl rand -hex 24)"
@@ -157,9 +176,9 @@ Stop this Compose project without deleting the model volume:
 docker compose down
 ```
 
-The indexer uses the Elasticsearch admin password and the Qdrant write key. The API process receives only the reader password, the Qdrant read-only key, and `SUPPORT_API_KEY`. If indexing stops halfway, the checksum document is missing and `/ready` stays 503. `/ready` also stays 503 when the indexed checksum or model revision does not match this checkout, even if both stores still hold the same number of tickets. Lexical search does not wait for Qdrant, and semantic search does not wait for Elasticsearch. Hybrid waits for both and will not return one branch as if it were the fusion. `/health` only means the process is up.
+The indexer uses the Elasticsearch admin password and the Qdrant write key. The API process receives only the reader password, the Qdrant read-only key, and `SUPPORT_API_KEY`. If indexing stops halfway, the checksum document is missing and `/ready` stays 503. `/ready` also stays 503 when the indexed checksum or model revision does not match this checkout, even if both stores still hold the same number of tickets. Lexical search does not wait for Qdrant, and semantic search does not wait for Elasticsearch. Hybrid waits for both and will not return one branch as if it were the fusion. `/health` only means the process is up. It also reports that process's platform, Python, CPU, RAM, and `encoder_loaded`. It does not load MiniLM.
 
-`q` is trimmed to 1..300 characters. `size` is an integer from 1 to 20. `mode` is `lexical`, `semantic`, or `hybrid`. A missing or wrong key is 401. A bad parameter is 400 `{"error":"bad_request"}`. A valid query with no lexical hit can still return semantic neighbors. `/ready` is 503 when the MiniLM weights cannot be loaded, including when semantic and hybrid would also return 503. Lexical search does not load the encoder, so a lexical query can still succeed in that case. `/ready` is not a signal that only one mode works. OpenAPI is at `http://127.0.0.1:8082/docs`.
+`q` is trimmed to 1..300 characters. `size` is an integer from 1 to 20. `mode` is `lexical`, `semantic`, or `hybrid`. A missing or wrong key is 401. A bad parameter is 400 `{"error":"bad_request"}`. A valid query with no lexical hit can still return semantic neighbors. `/ready` is 503 when the MiniLM weights cannot be loaded, including when semantic and hybrid would also return 503. A failed load is remembered for 30 seconds so the process does not retry on every request. After that interval, `/ready`, semantic, and hybrid try again without a process restart. Lexical search does not load the encoder, so a lexical query can still succeed while the model is unavailable. `/ready` is not a signal that only one mode works. OpenAPI is at `http://127.0.0.1:8082/docs`.
 
 Local limits: one node, no TLS, passwords in the Compose environment, exact vector search on CPU. Do not expose the stores.
 
