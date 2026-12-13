@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support search — saved comparison</title>
+  <style>
+    :root { color-scheme: light; font-family: Georgia, "Iowan Old Style", serif; }
+    body { margin: 0; background: #f6f4ef; color: #1c1a17; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
+    h1 { font-size: 1.8rem; line-height: 1.2; margin-bottom: 0.4rem; }
+    p, li { line-height: 1.45; }
+    a { color: #0b3d91; }
+    .banner { background: #fff; border: 1px solid #ddd6c8; padding: 0.8rem 1rem; border-radius: 8px; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
+    nav a { background: #fff; border: 1px solid #ddd6c8; border-radius: 999px; padding: 0.35rem 0.7rem; text-decoration: none; }
+    nav a[aria-current="true"] { background: #1c1a17; color: #fff; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+    article { background: #fff; border: 1px solid #ddd6c8; border-radius: 8px; padding: 0.8rem; }
+    article h2 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+    ol { margin: 0; padding-left: 1.2rem; }
+    li { margin: 0.7rem 0; }
+    .meta { color: #5c564c; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #ddd6c8; padding: 0.4rem 0.5rem; text-align: left; }
+    @media (max-width: 800px) {
+      .cols { grid-template-columns: 1fr; }
+      h1 { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Saved comparison of three search modes</h1>
+  <p class="banner">These are stored results from one local run, not a live search. The tickets and the labels are synthetic. A person has not reviewed the labels. Arbitrary text is available only on a local API.</p>
+  <p id="metrics"></p>
+  <nav id="nav"></nav>
+  <p id="note"></p>
+  <div class="cols" id="cols"></div>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+fetch("results.json").then(r => r.json()).then(data => {
+  const test = data.test_summary;
+  const vs = data.hybrid_vs_lexical;
+  const fmt = n => Number(n).toFixed(3);
+  document.getElementById("metrics").innerHTML =
+    `<table><caption>Test split, 20 queries, same run as <code>data/benchmark.json</code></caption>
+     <thead><tr><th>Mode</th><th>nDCG@10</th><th>Recall@5</th><th>MRR@10</th></tr></thead>
+     <tbody>
+       <tr><td>Lexical BM25</td><td>${fmt(test.lexical["ndcg@10"])}</td><td>${fmt(test.lexical["recall@5"])}</td><td>${fmt(test.lexical["mrr@10"])}</td></tr>
+       <tr><td>Semantic cosine</td><td>${fmt(test.semantic["ndcg@10"])}</td><td>${fmt(test.semantic["recall@5"])}</td><td>${fmt(test.semantic["mrr@10"])}</td></tr>
+       <tr><td>Hybrid RRF</td><td>${fmt(test.hybrid["ndcg@10"])}</td><td>${fmt(test.hybrid["recall@5"])}</td><td>${fmt(test.hybrid["mrr@10"])}</td></tr>
+     </tbody></table>
+     <p class="meta">Hybrid versus lexical on nDCG@10: ${vs.wins} wins, ${vs.ties} ties, ${vs.losses} losses. Scores are not comparable across modes. BM25 is a ranking score, cosine is similarity, RRF is a sum of 1/(30+rank).</p>`;
+  const nav = document.getElementById("nav");
+  const selected = params.get("id") || data.queries[0].id;
+  data.queries.forEach(query => {
+    const link = document.createElement("a");
+    link.href = "?id=" + query.id;
+    link.textContent = query.id;
+    if (query.id === selected) link.setAttribute("aria-current", "true");
+    nav.appendChild(link);
+  });
+  const query = data.queries.find(item => item.id === selected) || data.queries[0];
+  document.getElementById("note").innerHTML = `<strong>${query.text}</strong><br><span class="meta">${query.split} split. ${query.note}</span>`;
+  const cols = document.getElementById("cols");
+  ["lexical", "semantic", "hybrid"].forEach(mode => {
+    const article = document.createElement("article");
+    const title = document.createElement("h2");
+    title.textContent = mode + " · nDCG " + fmt(query.ndcg[mode]);
+    article.appendChild(title);
+    const list = document.createElement("ol");
+    query.modes[mode].forEach(hit => {
+      const item = document.createElement("li");
+      const ranks = Object.entries(hit.ranks).map(([name, rank]) => name + " #" + rank).join(", ");
+      item.innerHTML = `<strong>${hit.ticket_id}</strong> ${hit.title}<br><span class="meta">score ${hit.score} · ${ranks}</span><br>${hit.snippet}`;
+      list.appendChild(item);
+    });
+    article.appendChild(list);
+    cols.appendChild(article);
+  });
+});
+</script>
+</body>
+</html>

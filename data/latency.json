@@ -1,0 +1,19 @@
+{
+  "cold_start_ms": 4445.6,
+  "warmup_requests": 30,
+  "measured_requests": 200,
+  "concurrency": 1,
+  "modes": [
+    "semantic",
+    "hybrid"
+  ],
+  "p50_ms": 25.9,
+  "p95_ms": 39.4,
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.13.18",
+  "cpu": "Apple M2",
+  "ram_bytes": 17179869184,
+  "corpus_tickets": 186,
+  "cache": "model already downloaded; process warm after the first request"
+}

@@ -1,0 +1,745 @@
+{
+  "saved_results": true,
+  "disclaimer": "Saved output of one local run. Not a live search. Synthetic tickets and synthetic labels, not a human-reviewed gold set.",
+  "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "corpus_sha256": "6cdb26584135e7ba8800de430478be19cf6fd043896bab9532ee2856b0353c18",
+  "queries_sha256": "4f0e45ade49240b5939b9dbb792896e4379800e6940e518b7857421d7548cd55",
+  "params": {
+    "rrf_k": 30,
+    "candidates": 50,
+    "title_boost": 1.0
+  },
+  "test_summary": {
+    "lexical": {
+      "ndcg@10": 0.9106829445574001,
+      "recall@5": 0.875,
+      "mrr@10": 1.0
+    },
+    "semantic": {
+      "ndcg@10": 0.8943924950237564,
+      "recall@5": 0.85,
+      "mrr@10": 0.9583333333333334
+    },
+    "hybrid": {
+      "ndcg@10": 0.9130482963502576,
+      "recall@5": 0.9,
+      "mrr@10": 0.975
+    }
+  },
+  "hybrid_vs_lexical": {
+    "wins": 9,
+    "ties": 8,
+    "losses": 3
+  },
+  "latency": {
+    "cold_start_ms": 4445.6,
+    "warmup_requests": 30,
+    "measured_requests": 200,
+    "concurrency": 1,
+    "modes": [
+      "semantic",
+      "hybrid"
+    ],
+    "p50_ms": 25.9,
+    "p95_ms": 39.4,
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.18",
+    "cpu": "Apple M2",
+    "ram_bytes": 17179869184,
+    "corpus_tickets": 186,
+    "cache": "model already downloaded; process warm after the first request"
+  },
+  "queries": [
+    {
+      "id": "D01",
+      "split": "dev",
+      "text": "The transfer says completed but my shop hasn't received anything",
+      "note": "All three modes miss the useful ticket. The wording shares almost no tokens with the holiday-settlement ticket, and MiniLM does not bridge that gap.",
+      "judgments": [
+        {
+          "ticket_id": "T-SET-01",
+          "grade": 3,
+          "why": "Settled payout is waiting on a holiday clearing window."
+        },
+        {
+          "ticket_id": "T-SET-03",
+          "grade": 1,
+          "why": "Also a payout the merchant did not expect, but the action is a negative balance on the next payout."
+        },
+        {
+          "ticket_id": "T-SET-19",
+          "grade": 2,
+          "why": "Also a holiday delay, on the merchant's bank rather than our clearing calendar."
+        }
+      ],
+      "modes": {
+        "lexical": [
+          {
+            "ticket_id": "T-ACC-23",
+            "title": "Login works but the shop switcher is on a closed shop",
+            "snippet": "The user signs in and sees no payments. The shop switcher is on a closed test shop. The live shop is a different entry in the same login.",
+            "score": 6.049626,
+            "ranks": {
+              "lexical": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-20",
+            "title": "Amount is under the minimum transfer",
+            "snippet": "The net payout is below the contractual minimum, so treasury rolled it forward. The merchant sees a zero credit and thinks the sales vanished.",
+            "score": 5.528511,
+            "ranks": {
+              "lexical": 2
+            }
+          },
+          {
+            "ticket_id": "T-KYC-02",
+            "title": "Expired passport uses code DOC-4408",
+            "snippet": "The document photo is sharp and complete, but the expiry date is in the past. The service returned DOC-4408. The customer uploaded the same passport again and received the same code.",
+            "score": 5.489188,
+            "ranks": {
+              "lexical": 3
+            }
+          },
+          {
+            "ticket_id": "T-REF-10",
+            "title": "Refund webhook arrived before the dashboard",
+            "snippet": "The merchant's system received a refund webhook and reversed the order, but our dashboard still showed the payment captured for a minute. They issued a second refund from the dashboard.",
+            "score": 5.488655,
+            "ranks": {
+              "lexical": 4
+            }
+          },
+          {
+            "ticket_id": "T-REF-22",
+            "title": "Customer returned the goods to the wrong shop",
+            "snippet": "The buyer posted the parcel to another branch. That branch does not have the payment. The original shop has not received the return, so it has not refunded.",
+            "score": 5.288894,
+            "ranks": {
+              "lexical": 5
+            }
+          }
+        ],
+        "semantic": [
+          {
+            "ticket_id": "T-REF-22",
+            "title": "Customer returned the goods to the wrong shop",
+            "snippet": "The buyer posted the parcel to another branch. That branch does not have the payment. The original shop has not received the return, so it has not refunded.",
+            "score": 0.569407,
+            "ranks": {
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-PAY-14",
+            "title": "Offline store-and-forward uploaded a voided sale",
+            "snippet": "The terminal was offline, the cashier voided the sale, and the terminal later uploaded the original approval. The customer was charged for a sale the receipt says was voided.",
+            "score": 0.4906,
+            "ranks": {
+              "semantic": 2
+            }
+          },
+          {
+            "ticket_id": "T-PAY-21",
+            "title": "Shopper was charged by the delivery company, not by the shop",
+            "snippet": "The card statement has a charge from the carrier for import duty. The shop payment is a different, correct amount. The shopper added them together and wants a refund of both.",
+            "score": 0.485063,
+            "ranks": {
+              "semantic": 3
+            }
+          },
+          {
+            "ticket_id": "T-SET-35",
+            "title": "Company sold and the payout still uses the old entity",
+            "snippet": "The shop was sold. The contract and the bank account still belong to the seller. The buyer is asking us to divert the payout.",
+            "score": 0.477107,
+            "ranks": {
+              "semantic": 4
+            }
+          },
+          {
+            "ticket_id": "T-PAY-09",
+            "title": "Delayed notification made the shop cancel a good payment",
+            "snippet": "The success webhook was late, so the shop cancelled the order and told the customer it failed. The capture is still live.",
+            "score": 0.468593,
+            "ranks": {
+              "semantic": 5
+            }
+          }
+        ],
+        "hybrid": [
+          {
+            "ticket_id": "T-REF-22",
+            "title": "Customer returned the goods to the wrong shop",
+            "snippet": "The buyer posted the parcel to another branch. That branch does not have the payment. The original shop has not received the return, so it has not refunded.",
+            "score": 0.060829,
+            "ranks": {
+              "lexical": 5,
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-20",
+            "title": "Amount is under the minimum transfer",
+            "snippet": "The net payout is below the contractual minimum, so treasury rolled it forward. The merchant sees a zero credit and thinks the sales vanished.",
+            "score": 0.056891,
+            "ranks": {
+              "lexical": 2,
+              "semantic": 9
+            }
+          },
+          {
+            "ticket_id": "T-SET-13",
+            "title": "Bank file rejected for a missing BIC",
+            "snippet": "The ledger says the payout is paid, but the bank file was rejected before transmission because the BIC field was empty. The status in the ledger was written too early.",
+            "score": 0.052632,
+            "ranks": {
+              "lexical": 8,
+              "semantic": 8
+            }
+          },
+          {
+            "ticket_id": "T-PAY-15",
+            "title": "Bank transfer reference was missing so the payment is unmatched",
+            "snippet": "The customer sent a bank transfer without the payment reference. The money is in the collection account and is not attached to the order. The order still shows unpaid.",
+            "score": 0.051417,
+            "ranks": {
+              "lexical": 11,
+              "semantic": 7
+            }
+          },
+          {
+            "ticket_id": "T-ACC-18",
+            "title": "Closed shop still allows a login but no payments",
+            "snippet": "The shop was closed. The owner can sign in and read history. New charges are rejected. They think the closure did not happen.",
+            "score": 0.049054,
+            "ranks": {
+              "lexical": 6,
+              "semantic": 17
+            }
+          }
+        ]
+      },
+      "ndcg": {
+        "lexical": 0.0,
+        "semantic": 0.0,
+        "hybrid": 0.0
+      }
+    },
+    {
+      "id": "D02",
+      "split": "dev",
+      "text": "Payout marked settled on Friday and the balance still has not moved after a long weekend",
+      "note": "Closer wording. Lexical and hybrid put the holiday-settlement ticket first. Semantic ranks it second, behind the account-name hold.",
+      "judgments": [
+        {
+          "ticket_id": "T-SET-01",
+          "grade": 3,
+          "why": "Friday settlement held for a Monday public holiday."
+        },
+        {
+          "ticket_id": "T-SET-37",
+          "grade": 2,
+          "why": "A scheme holiday also delays a payout, with a different calendar."
+        }
+      ],
+      "modes": {
+        "lexical": [
+          {
+            "ticket_id": "T-SET-01",
+            "title": "Merchant settlement delayed by bank holiday",
+            "snippet": "The payout was marked settled in the ledger on Friday, but the merchant bank balance did not change. Clearing paused because Monday was a public holiday, so the funds leave on the next business day. A second payout must not be created for\u2026",
+            "score": 16.566284,
+            "ranks": {
+              "lexical": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-02",
+            "title": "Payout held because the account name does not match",
+            "snippet": "Treasury stopped a payout after the beneficiary name on the instruction differed from the verified legal name. The money is still in the settlement account. The merchant asked why Friday's amount never left.",
+            "score": 10.967833,
+            "ranks": {
+              "lexical": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-22",
+            "title": "Weekly schedule versus the daily expectation",
+            "snippet": "The shop was moved to a weekly payout when it was onboarded. The owner still expects a credit every morning and opened a ticket on Tuesday.",
+            "score": 10.948579,
+            "ranks": {
+              "lexical": 3
+            }
+          },
+          {
+            "ticket_id": "T-REF-05",
+            "title": "Refund older than the scheme limit",
+            "snippet": "The merchant tried to refund a payment from last year. The acquirer rejected it because the scheme window has closed. The capture itself is long settled.",
+            "score": 10.509692,
+            "ranks": {
+              "lexical": 4
+            }
+          },
+          {
+            "ticket_id": "T-SET-03",
+            "title": "Negative balance is deducted from the following payout",
+            "snippet": "A refund arrived after the payout for that period had already closed. The merchant balance went negative and the shortfall is taken from the next payout. The closed payout itself is not edited.",
+            "score": 9.58121,
+            "ranks": {
+              "lexical": 5
+            }
+          }
+        ],
+        "semantic": [
+          {
+            "ticket_id": "T-SET-02",
+            "title": "Payout held because the account name does not match",
+            "snippet": "Treasury stopped a payout after the beneficiary name on the instruction differed from the verified legal name. The money is still in the settlement account. The merchant asked why Friday's amount never left.",
+            "score": 0.700866,
+            "ranks": {
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-01",
+            "title": "Merchant settlement delayed by bank holiday",
+            "snippet": "The payout was marked settled in the ledger on Friday, but the merchant bank balance did not change. Clearing paused because Monday was a public holiday, so the funds leave on the next business day. A second payout must not be created for\u2026",
+            "score": 0.694169,
+            "ranks": {
+              "semantic": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-08",
+            "title": "Payout returned because the account is closed",
+            "snippet": "The bank sent the payout back with a closed-account code three days after it left. The merchant had switched banks and the old account was already shut. The funds are back in the settlement account.",
+            "score": 0.603957,
+            "ranks": {
+              "semantic": 3
+            }
+          },
+          {
+            "ticket_id": "T-SET-39",
+            "title": "Balance is a test-mode balance and cannot be paid",
+            "snippet": "The dashboard balance is from test payments. The merchant asked for a payout of that number. Test funds are not in the settlement account.",
+            "score": 0.537873,
+            "ranks": {
+              "semantic": 4
+            }
+          },
+          {
+            "ticket_id": "T-SET-06",
+            "title": "Payout file missed the same-day window",
+            "snippet": "The merchant expected a same-day credit. The instruction was queued at 16:04 and the scheme cutoff is 16:00 local time, so the credit moves on the next banking morning.",
+            "score": 0.535644,
+            "ranks": {
+              "semantic": 5
+            }
+          }
+        ],
+        "hybrid": [
+          {
+            "ticket_id": "T-SET-01",
+            "title": "Merchant settlement delayed by bank holiday",
+            "snippet": "The payout was marked settled in the ledger on Friday, but the merchant bank balance did not change. Clearing paused because Monday was a public holiday, so the funds leave on the next business day. A second payout must not be created for\u2026",
+            "score": 0.063508,
+            "ranks": {
+              "lexical": 1,
+              "semantic": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-02",
+            "title": "Payout held because the account name does not match",
+            "snippet": "Treasury stopped a payout after the beneficiary name on the instruction differed from the verified legal name. The money is still in the settlement account. The merchant asked why Friday's amount never left.",
+            "score": 0.063508,
+            "ranks": {
+              "lexical": 2,
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-39",
+            "title": "Balance is a test-mode balance and cannot be paid",
+            "snippet": "The dashboard balance is from test payments. The merchant asked for a payout of that number. Test funds are not in the settlement account.",
+            "score": 0.055728,
+            "ranks": {
+              "lexical": 8,
+              "semantic": 4
+            }
+          },
+          {
+            "ticket_id": "T-SET-35",
+            "title": "Company sold and the payout still uses the old entity",
+            "snippet": "The shop was sold. The contract and the bank account still belong to the seller. The buyer is asking us to divert the payout.",
+            "score": 0.051282,
+            "ranks": {
+              "lexical": 9,
+              "semantic": 9
+            }
+          },
+          {
+            "ticket_id": "T-SET-32",
+            "title": "Ledger payout includes a sale that was later cancelled",
+            "snippet": "A sale was cancelled after the payout file was sealed. The payout still contains that sale. The cancellation will reduce the next payout.",
+            "score": 0.04939,
+            "ranks": {
+              "lexical": 10,
+              "semantic": 11
+            }
+          }
+        ]
+      },
+      "ndcg": {
+        "lexical": 0.7871546029909718,
+        "semantic": 0.4966392596877323,
+        "hybrid": 0.7871546029909718
+      }
+    },
+    {
+      "id": "T04",
+      "split": "test",
+      "text": "New merchant payout is missing ten percent",
+      "note": "Hybrid loss on the test split. Lexical leads with the rolling-reserve ticket. Semantic prefers the 70/30 account split, and fusion follows it.",
+      "judgments": [
+        {
+          "ticket_id": "T-SET-07",
+          "grade": 3,
+          "why": "Ten percent rolling reserve releasing after 90 days."
+        },
+        {
+          "ticket_id": "T-SET-27",
+          "grade": 2,
+          "why": "Reserve increased after fraud reports, not the standard new-merchant hold."
+        }
+      ],
+      "modes": {
+        "lexical": [
+          {
+            "ticket_id": "T-SET-07",
+            "title": "Rolling reserve is still holding part of the payout",
+            "snippet": "A new merchant sees a payout smaller than the captured volume. Ten percent is sitting in a rolling reserve that releases after 90 days. The reserve is not a fee.",
+            "score": 14.025509,
+            "ranks": {
+              "lexical": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-10",
+            "title": "Payout split across two bank accounts",
+            "snippet": "The contract sends 70 percent to the operating account and 30 percent to a tax account. The merchant looked only at the operating account and thinks the payout is short.",
+            "score": 8.246092,
+            "ranks": {
+              "lexical": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-28",
+            "title": "Payout notice went to an old finance contact",
+            "snippet": "The credit arrived, but the notice email went to a bookkeeper who left the company. The new finance user never saw it and reported a missing payout.",
+            "score": 7.596915,
+            "ranks": {
+              "lexical": 3
+            }
+          },
+          {
+            "ticket_id": "T-FEE-14",
+            "title": "Instant payout fee versus standard payout",
+            "snippet": "The merchant used instant payout and was charged a percent on top of the normal fee. They thought instant only changed the arrival time.",
+            "score": 6.890045,
+            "ranks": {
+              "lexical": 4
+            }
+          },
+          {
+            "ticket_id": "T-SET-15",
+            "title": "Payout is net of refunds the merchant did not expect",
+            "snippet": "The merchant added the captured sales and compared that sum with the payout. Refunds from the same period were subtracted. The report's gross and net columns were mixed up.",
+            "score": 6.070677,
+            "ranks": {
+              "lexical": 5
+            }
+          }
+        ],
+        "semantic": [
+          {
+            "ticket_id": "T-SET-10",
+            "title": "Payout split across two bank accounts",
+            "snippet": "The contract sends 70 percent to the operating account and 30 percent to a tax account. The merchant looked only at the operating account and thinks the payout is short.",
+            "score": 0.615777,
+            "ranks": {
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-20",
+            "title": "Amount is under the minimum transfer",
+            "snippet": "The net payout is below the contractual minimum, so treasury rolled it forward. The merchant sees a zero credit and thinks the sales vanished.",
+            "score": 0.585408,
+            "ranks": {
+              "semantic": 2
+            }
+          },
+          {
+            "ticket_id": "T-FEE-03",
+            "title": "Scheme fee appeared after the payout was closed",
+            "snippet": "The payout net was calculated before a scheme fee assessment arrived. The assessment is now a negative line on the next payout. The merchant thinks the next payout is wrong.",
+            "score": 0.560247,
+            "ranks": {
+              "semantic": 3
+            }
+          },
+          {
+            "ticket_id": "T-SET-01",
+            "title": "Merchant settlement delayed by bank holiday",
+            "snippet": "\u2026payout was marked settled in the ledger on Friday, but the merchant bank balance did not change. Clearing paused because Monday was a public holiday, so the funds leave on the next business day. A second payout must not be created for the\u2026",
+            "score": 0.552251,
+            "ranks": {
+              "semantic": 4
+            }
+          },
+          {
+            "ticket_id": "T-SET-23",
+            "title": "Failed payout was retried and both arrived",
+            "snippet": "The first attempt looked failed because the bank was late with its status. A retry was sent, and then the first attempt also posted. The merchant has two credits.",
+            "score": 0.54434,
+            "ranks": {
+              "semantic": 5
+            }
+          }
+        ],
+        "hybrid": [
+          {
+            "ticket_id": "T-SET-10",
+            "title": "Payout split across two bank accounts",
+            "snippet": "The contract sends 70 percent to the operating account and 30 percent to a tax account. The merchant looked only at the operating account and thinks the payout is short.",
+            "score": 0.063508,
+            "ranks": {
+              "lexical": 2,
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-07",
+            "title": "Rolling reserve is still holding part of the payout",
+            "snippet": "A new merchant sees a payout smaller than the captured volume. Ten percent is sitting in a rolling reserve that releases after 90 days. The reserve is not a fee.",
+            "score": 0.060036,
+            "ranks": {
+              "lexical": 1,
+              "semantic": 6
+            }
+          },
+          {
+            "ticket_id": "T-FEE-03",
+            "title": "Scheme fee appeared after the payout was closed",
+            "snippet": "The payout net was calculated before a scheme fee assessment arrived. The assessment is now a negative line on the next payout. The merchant thinks the next payout is wrong.",
+            "score": 0.054693,
+            "ranks": {
+              "lexical": 11,
+              "semantic": 3
+            }
+          },
+          {
+            "ticket_id": "T-FEE-14",
+            "title": "Instant payout fee versus standard payout",
+            "snippet": "The merchant used instant payout and was charged a percent on top of the normal fee. They thought instant only changed the arrival time.",
+            "score": 0.054412,
+            "ranks": {
+              "lexical": 4,
+              "semantic": 10
+            }
+          },
+          {
+            "ticket_id": "T-SET-17",
+            "title": "Sub-merchant payout landed on the platform",
+            "snippet": "A platform uses one settlement account and then pays sub-merchants itself. A sub-merchant asked us for a missing payout that we already sent to the platform.",
+            "score": 0.053419,
+            "ranks": {
+              "lexical": 6,
+              "semantic": 9
+            }
+          }
+        ]
+      },
+      "ndcg": {
+        "lexical": 0.7871546029909718,
+        "semantic": 0.280390126950546,
+        "hybrid": 0.4966392596877323
+      }
+    },
+    {
+      "id": "T20",
+      "split": "test",
+      "text": "Payout was not transmitted because the IBAN checksum failed",
+      "note": "Hybrid gain on the test split. Semantic and hybrid keep the IBAN-checksum ticket first and drop a noisy lexical neighbor.",
+      "judgments": [
+        {
+          "ticket_id": "T-SET-09",
+          "grade": 3,
+          "why": "Nothing left the settlement account. Do not override the checksum."
+        },
+        {
+          "ticket_id": "T-SET-13",
+          "grade": 2,
+          "why": "File rejected before transmission, because the BIC was empty."
+        }
+      ],
+      "modes": {
+        "lexical": [
+          {
+            "ticket_id": "T-SET-09",
+            "title": "IBAN checksum failed before the file was sent",
+            "snippet": "Treasury did not transmit the payout. The IBAN fails its checksum, so the file builder rejected the row. Nothing has left the settlement account.",
+            "score": 15.202146,
+            "ranks": {
+              "lexical": 1
+            }
+          },
+          {
+            "ticket_id": "T-KYC-09",
+            "title": "Video check failed because the audio was muted",
+            "snippet": "The liveness video has a face but no audio, and the script asks the customer to say a phrase. The face match itself was fine.",
+            "score": 8.76224,
+            "ranks": {
+              "lexical": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-02",
+            "title": "Payout held because the account name does not match",
+            "snippet": "Treasury stopped a payout after the beneficiary name on the instruction differed from the verified legal name. The money is still in the settlement account. The merchant asked why Friday's amount never left.",
+            "score": 7.435734,
+            "ranks": {
+              "lexical": 3
+            }
+          },
+          {
+            "ticket_id": "T-SET-23",
+            "title": "Failed payout was retried and both arrived",
+            "snippet": "The first attempt looked failed because the bank was late with its status. A retry was sent, and then the first attempt also posted. The merchant has two credits.",
+            "score": 7.357542,
+            "ranks": {
+              "lexical": 4
+            }
+          },
+          {
+            "ticket_id": "T-SET-24",
+            "title": "Crypto wallet is not a payout destination",
+            "snippet": "The merchant entered a wallet address in the IBAN field. The file builder rejected it. No payout was created.",
+            "score": 7.283575,
+            "ranks": {
+              "lexical": 5
+            }
+          }
+        ],
+        "semantic": [
+          {
+            "ticket_id": "T-SET-09",
+            "title": "IBAN checksum failed before the file was sent",
+            "snippet": "Treasury did not transmit the payout. The IBAN fails its checksum, so the file builder rejected the row. Nothing has left the settlement account.",
+            "score": 0.769363,
+            "ranks": {
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-24",
+            "title": "Crypto wallet is not a payout destination",
+            "snippet": "The merchant entered a wallet address in the IBAN field. The file builder rejected it. No payout was created.",
+            "score": 0.583481,
+            "ranks": {
+              "semantic": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-23",
+            "title": "Failed payout was retried and both arrived",
+            "snippet": "The first attempt looked failed because the bank was late with its status. A retry was sent, and then the first attempt also posted. The merchant has two credits.",
+            "score": 0.574001,
+            "ranks": {
+              "semantic": 3
+            }
+          },
+          {
+            "ticket_id": "T-SET-13",
+            "title": "Bank file rejected for a missing BIC",
+            "snippet": "The ledger says the payout is paid, but the bank file was rejected before transmission because the BIC field was empty. The status in the ledger was written too early.",
+            "score": 0.55647,
+            "ranks": {
+              "semantic": 4
+            }
+          },
+          {
+            "ticket_id": "T-PAY-08",
+            "title": "Payment succeeded and the order page timed out",
+            "snippet": "The shopper saw an error page, but the payment id is captured. They paid again. There are now two captures and one order.",
+            "score": 0.542982,
+            "ranks": {
+              "semantic": 5
+            }
+          }
+        ],
+        "hybrid": [
+          {
+            "ticket_id": "T-SET-09",
+            "title": "IBAN checksum failed before the file was sent",
+            "snippet": "Treasury did not transmit the payout. The IBAN fails its checksum, so the file builder rejected the row. Nothing has left the settlement account.",
+            "score": 0.064516,
+            "ranks": {
+              "lexical": 1,
+              "semantic": 1
+            }
+          },
+          {
+            "ticket_id": "T-SET-24",
+            "title": "Crypto wallet is not a payout destination",
+            "snippet": "The merchant entered a wallet address in the IBAN field. The file builder rejected it. No payout was created.",
+            "score": 0.059821,
+            "ranks": {
+              "lexical": 5,
+              "semantic": 2
+            }
+          },
+          {
+            "ticket_id": "T-SET-23",
+            "title": "Failed payout was retried and both arrived",
+            "snippet": "The first attempt looked failed because the bank was late with its status. A retry was sent, and then the first attempt also posted. The merchant has two credits.",
+            "score": 0.059715,
+            "ranks": {
+              "lexical": 4,
+              "semantic": 3
+            }
+          },
+          {
+            "ticket_id": "T-SET-02",
+            "title": "Payout held because the account name does not match",
+            "snippet": "Treasury stopped a payout after the beneficiary name on the instruction differed from the verified legal name. The money is still in the settlement account. The merchant asked why Friday's amount never left.",
+            "score": 0.05733,
+            "ranks": {
+              "lexical": 3,
+              "semantic": 7
+            }
+          },
+          {
+            "ticket_id": "T-SET-13",
+            "title": "Bank file rejected for a missing BIC",
+            "snippet": "The ledger says the payout is paid, but the bank file was rejected before transmission because the BIC field was empty. The status in the ledger was written too early.",
+            "score": 0.053221,
+            "ranks": {
+              "lexical": 12,
+              "semantic": 4
+            }
+          }
+        ]
+      },
+      "ndcg": {
+        "lexical": 0.7871546029909718,
+        "semantic": 0.9324441894571632,
+        "hybrid": 0.9176601606601069
+      }
+    }
+  ]
+}
