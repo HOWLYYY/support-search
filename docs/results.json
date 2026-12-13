@@ -4,7 +4,7 @@
   "model_name": "sentence-transformers/all-MiniLM-L6-v2",
   "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
   "corpus_sha256": "6cdb26584135e7ba8800de430478be19cf6fd043896bab9532ee2856b0353c18",
-  "queries_sha256": "4f0e45ade49240b5939b9dbb792896e4379800e6940e518b7857421d7548cd55",
+  "queries_sha256": "8d61701a8e0b70c34e95a0629c8ce7bdb8bde94cc5cfc0a0ffc68ea904dddc12",
   "params": {
     "rrf_k": 30,
     "candidates": 50,
@@ -725,7 +725,7 @@
       "id": "T20",
       "split": "test",
       "text": "Payout was not transmitted because the IBAN checksum failed",
-      "note": "Hybrid gain on the test split. All modes rank the checksum ticket first. Fusion also finds the related bank-file rejection at #5, outside the lexical top ten.",
+      "note": "Hybrid gain on this labeling. All modes rank the checksum ticket first. Lexical does not rank the missing-BIC ticket in the top ten. Fusion ranks it at 5. That ticket stays grade 2 because the payout also never left and the operator still corrects a bank field and sends once. The empty field is the BIC, not the checksum, so it is not grade 3. On this saved ranking, grade 1 instead of 2 makes test nDCG@10 lexical 0.9172 and hybrid 0.9156.",
       "judgments": [
         {
           "ticket_id": "T-SET-09",
@@ -735,7 +735,7 @@
         {
           "ticket_id": "T-SET-13",
           "grade": 2,
-          "why": "File rejected before transmission, because the BIC was empty."
+          "why": "File rejected before transmission because the BIC was empty. Kept at grade 2: nothing left the account, and the operator adds the BIC and sends that file once. Not grade 3, because the identifier is the BIC and the merchant is not asked to re-enter the IBAN. Not lowered to 1; that choice is disclosed from the saved ranking."
         }
       ],
       "modes": {

@@ -10278,7 +10278,7 @@
     "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
     "corpus_sha256": "6cdb26584135e7ba8800de430478be19cf6fd043896bab9532ee2856b0353c18",
     "corpus_bytes_sha256": "9d6905b9bfc6bd12dd28e5e96a05853b60cb6431b457002352d76bda72f2d88f",
-    "queries_sha256": "4f0e45ade49240b5939b9dbb792896e4379800e6940e518b7857421d7548cd55",
+    "queries_sha256": "8d61701a8e0b70c34e95a0629c8ce7bdb8bde94cc5cfc0a0ffc68ea904dddc12",
     "python": "3.13.18",
     "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
   },
@@ -17197,7 +17197,7 @@
     "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
     "corpus_sha256": "6cdb26584135e7ba8800de430478be19cf6fd043896bab9532ee2856b0353c18",
     "corpus_bytes_sha256": "9d6905b9bfc6bd12dd28e5e96a05853b60cb6431b457002352d76bda72f2d88f",
-    "queries_sha256": "4f0e45ade49240b5939b9dbb792896e4379800e6940e518b7857421d7548cd55",
+    "queries_sha256": "8d61701a8e0b70c34e95a0629c8ce7bdb8bde94cc5cfc0a0ffc68ea904dddc12",
     "python": "3.13.18",
     "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
   }

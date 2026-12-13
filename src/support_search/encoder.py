@@ -20,6 +20,9 @@ class HashEncoder:
     dim = MODEL_DIM
     name = "hash-v1"
 
+    def ensure_available(self) -> None:
+        """Hash mode has no weight files. Readiness does not pretend otherwise."""
+
     def encode(self, texts: list[str]) -> list[list[float]]:
         return [_unit(_digest(text)) for text in texts]
 
@@ -28,6 +31,10 @@ class MiniLMEncoder:
     revision = MODEL_REVISION
     dim = MODEL_DIM
     name = MODEL_NAME
+
+    def ensure_available(self) -> None:
+        """Load the pinned weights. Constructing this object does not download or open them."""
+        _load()
 
     def encode(self, texts: list[str]) -> list[list[float]]:
         model = _load()

@@ -1,5 +1,5 @@
 {
-  "note": "Synthetic labels written with the corpus. Not a human-reviewed gold set. Unjudged tickets count as grade 0. Grades: 3 right cause and action, 2 practically useful, 1 adjacent topic, 0 irrelevant. Candidates were the ticket that states the cause plus the closest hard negative the author could name.",
+  "note": "Synthetic labels written with the corpus. Not a human-reviewed gold set. Unjudged tickets count as grade 0. Grades: 3 right cause and action, 2 practically useful, 1 adjacent topic, 0 irrelevant. Candidates were the ticket that states the cause plus the closest hard negative the author could name. data/queries.json is the only judgment source for the benchmark. data/review.md is generated from it and is not scored. The graded queries do not include deliberate typos. Negative queries are listed separately and are not part of nDCG.",
   "queries": [
     {"id": "D01", "split": "dev", "intent": "holiday-settlement", "text": "The transfer says completed but my shop hasn't received anything", "judgments": [
       {"ticket_id": "T-SET-01", "grade": 3, "why": "Settled payout is waiting on a holiday clearing window."},
@@ -201,7 +201,7 @@
     ]},
     {"id": "T20", "split": "test", "intent": "iban-checksum", "text": "Payout was not transmitted because the IBAN checksum failed", "judgments": [
       {"ticket_id": "T-SET-09", "grade": 3, "why": "Nothing left the settlement account. Do not override the checksum."},
-      {"ticket_id": "T-SET-13", "grade": 2, "why": "File rejected before transmission, because the BIC was empty."}
+      {"ticket_id": "T-SET-13", "grade": 2, "why": "File rejected before transmission because the BIC was empty. Kept at grade 2: nothing left the account, and the operator adds the BIC and sends that file once. Not grade 3, because the identifier is the BIC and the merchant is not asked to re-enter the IBAN. Not lowered to 1; that choice is disclosed from the saved ranking."}
     ]}
   ],
   "negatives": [

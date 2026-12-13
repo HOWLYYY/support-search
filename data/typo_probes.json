@@ -1,0 +1,20 @@
+{
+  "note": "Deliberate typos kept outside the frozen 50-query benchmark. data/queries.json has no typo queries. These probes are not graded and are not part of nDCG, Recall, or MRR. There is no spelling correction in the index.",
+  "probes": [
+    {
+      "id": "Y01",
+      "text": "DOC-4421",
+      "note": "Adjacent digits of the graded code DOC-4412. Not a judgment."
+    },
+    {
+      "id": "Y02",
+      "text": "Payout was not transmited because the IBAN cheksum failed",
+      "note": "Misspellings of the T20 wording. Not a judgment."
+    },
+    {
+      "id": "Y03",
+      "text": "Passprot photo was croped and the check returned a document code",
+      "note": "Misspellings of the D04 wording. Not a judgment."
+    }
+  ]
+}

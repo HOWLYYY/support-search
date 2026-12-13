@@ -1,8 +1,12 @@
 """Real Elasticsearch and Qdrant. The encoder is the deterministic hash stand-in."""
 
+import json
 import os
+from pathlib import Path
 
 import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.integration
 
@@ -99,3 +103,30 @@ def test_same_size_stale_indexes_are_rejected(indexed, monkeypatch):
     finally:
         monkeypatch.setenv("SUPPORT_ENCODER", "hash")
         index_cmd.index_all()
+
+
+def test_negative_queries_return_five_neighbors_without_abstaining(indexed):
+    from support_search.encoder import build_encoder
+    from support_search.probes import search_report
+    from support_search.stores import elasticsearch, qdrant
+
+    payload = json.loads((ROOT / "data" / "queries.json").read_text(encoding="utf-8"))
+    report = search_report(elasticsearch(), qdrant(), build_encoder(), payload["negatives"], size=5)
+    assert [row["id"] for row in report] == ["N01", "N02", "N03", "N04"]
+    for row in report:
+        assert "judgments" not in row
+        for mode, hits in row["modes"].items():
+            assert len(hits) == 5, (row["id"], mode, [hit["ticket_id"] for hit in hits])
+
+
+def test_typo_probes_return_semantic_neighbors(indexed):
+    from support_search.encoder import build_encoder
+    from support_search.probes import search_report
+    from support_search.stores import elasticsearch, qdrant
+
+    probes = json.loads((ROOT / "data" / "typo_probes.json").read_text(encoding="utf-8"))["probes"]
+    report = search_report(elasticsearch(), qdrant(), build_encoder(), probes, size=5)
+    assert [row["id"] for row in report] == ["Y01", "Y02", "Y03"]
+    for row in report:
+        assert len(row["modes"]["semantic"]) == 5
+        assert len(row["modes"]["hybrid"]) == 5

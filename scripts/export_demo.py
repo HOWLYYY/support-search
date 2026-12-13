@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from support_search.sensitivity import t20_demo_note, t20_grade_one
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 NOTES = {
@@ -15,8 +17,6 @@ NOTES = {
            "two mention DOC-4412 only to rule it out.",
     "T04": "Hybrid loss on the test split. Lexical leads with the rolling-reserve ticket. "
            "Semantic prefers the 70/30 account split, and fusion follows it.",
-    "T20": "Hybrid gain on the test split. All modes rank the checksum ticket first. "
-           "Fusion also finds the related bank-file rejection at #5, outside the lexical top ten.",
 }
 
 
@@ -31,9 +31,11 @@ def main() -> None:
         raise SystemExit("the labels have changed; rerun the benchmark first")
     if hashlib.sha256((DATA / "tickets.json").read_bytes()).hexdigest() != test["corpus_bytes_sha256"]:
         raise SystemExit("the corpus has changed; rerun the benchmark first")
+    labels_payload = json.loads(labels)
+    NOTES["T20"] = t20_demo_note(t20_grade_one(report, labels_payload))
     rows = {row["id"]: row for split in report.values() for row in split["rows"]}
     queries = []
-    for query in json.loads(labels)["queries"]:
+    for query in labels_payload["queries"]:
         key = query["id"]
         if key not in NOTES:
             continue

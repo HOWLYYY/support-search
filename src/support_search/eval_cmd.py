@@ -17,6 +17,7 @@ from support_search.settings import MODEL_NAME, MODEL_REVISION, params
 from support_search.stores import elasticsearch, qdrant
 
 ROOT = Path(__file__).resolve().parents[2]
+# Only judgment file. data/review.md is a generated reading copy and is not scored.
 QUERIES_PATH = ROOT / "data" / "queries.json"
 OUT_PATH = ROOT / "data" / "benchmark.json"
 

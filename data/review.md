@@ -1,8 +1,16 @@
 # Label review
 
-Synthetic labels written with the corpus. Not checked by a support agent. Edit the grade and the why, then re-run evaluation.
+Reading copy of `data/queries.json`. The benchmark reads `data/queries.json` only. Editing this file does not change any score. Change a grade in `data/queries.json`, then regenerate:
+
+```bash
+PYTHONPATH=src python scripts/export_review.py
+```
+
+Synthetic labels written with the corpus. Not a human-reviewed gold set. Unjudged tickets count as grade 0. Grades: 3 right cause and action, 2 practically useful, 1 adjacent topic, 0 irrelevant. Candidates were the ticket that states the cause plus the closest hard negative the author could name. data/queries.json is the only judgment source for the benchmark. data/review.md is generated from it and is not scored. The graded queries do not include deliberate typos. Negative queries are listed separately and are not part of nDCG.
 
 Grades: 3 right cause and action, 2 practically useful, 1 adjacent topic, 0 irrelevant. Tickets that are not listed are treated as 0.
+
+The 50 graded queries contain no deliberate typos. Typo probes live in `data/typo_probes.json` and are not scored. The negative queries at the bottom have no relevant ticket and are not part of nDCG. Search has no abstention threshold, so those queries still return nearest tickets. Check that with `PYTHONPATH=src python scripts/check_negatives.py`.
 
 ## D01 (dev, holiday-settlement)
 
@@ -354,11 +362,13 @@ Login works but the payments list is empty
 Payout was not transmitted because the IBAN checksum failed
 
 - T-SET-09 grade 3: Nothing left the settlement account. Do not override the checksum.
-- T-SET-13 grade 2: File rejected before transmission, because the BIC was empty.
+- T-SET-13 grade 2: File rejected before transmission because the BIC was empty. Kept at grade 2: nothing left the account, and the operator adds the BIC and sends that file once. Not grade 3, because the identifier is the BIC and the merchant is not asked to re-enter the IBAN. Not lowered to 1; that choice is disclosed from the saved ranking.
+
+T-SET-13 stays grade 2. The payout also never left the account: the bank file was rejected before transmission, and the operator adds the missing BIC and sends that file once. It is not grade 3, because this query is an IBAN checksum failure and the empty field on T-SET-13 is the BIC, so the merchant is not asked to re-enter the IBAN. The grade was not lowered to 1. Lexical does not rank T-SET-13 in its top 10, and hybrid ranks it at 5. A grade of 2 penalizes lexical for missing it, while hybrid still receives credit at that rank. Recomputing nDCG@10 on this saved test ranking with that grade set to 1 gives lexical 0.9172, semantic 0.8965, and hybrid 0.9156. Lexical Recall@5 moves from 0.875 to 0.900. Wins, ties, and losses stay 9, 8, and 3.
 
 ## Negatives
 
-These have no relevant ticket and are not part of nDCG.
+These have no relevant ticket and are not part of nDCG. Do not add judgments here.
 
 - N01: What is the weather in Passau tomorrow
 - N02: Recipe for sourdough bread with a long ferment

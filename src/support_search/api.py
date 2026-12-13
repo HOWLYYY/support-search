@@ -59,7 +59,10 @@ def _encoder_or_none():
     global _encoder
     if _encoder is None:
         try:
-            _encoder = build_encoder()
+            candidate = build_encoder()
+            # MiniLMEncoder() succeeds with no cache. Weights are opened only here.
+            candidate.ensure_available()
+            _encoder = candidate
         except Exception:
             log.warning("encoder unavailable")
             _encoder = False
@@ -85,7 +88,11 @@ def health():
     return {"status": "up"}
 
 
-@app.get("/ready", summary="Both indexes match the local corpus and model revision.", responses={503: unavailable})
+@app.get(
+    "/ready",
+    summary="Indexes match this checkout and the configured encoder can load.",
+    responses={503: unavailable},
+)
 def ready():
     encoder = _encoder_or_none()
     if encoder is None:

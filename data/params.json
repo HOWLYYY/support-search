@@ -2,5 +2,5 @@
   "rrf_k": 30,
   "candidates": 50,
   "title_boost": 1.0,
-  "note": "Chosen on the dev split only. Grid: k 30 or 60, candidates 20 or 50, title boost 1 or 2. Highest hybrid nDCG@10 was k=30, candidates=50, title boost=1."
+  "note": "Chosen on the dev split only. Grid: k 30 or 60, candidates 20 or 50, title boost 1 or 2. Highest hybrid nDCG@10 was k=30, candidates=50, title boost=1. The corpus, the labels, and this file were added together in the first commit, so that dev-only choice is not a separately frozen experiment."
 }
